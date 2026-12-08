@@ -1,3 +1,4 @@
+import ReadingOrientation from "@/components/ReadingOrientation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db, waitDb } from "@/lib/db";
@@ -52,15 +53,7 @@ export default async function Work({
               <UiText text="此篇已暂停展示。" />
             </p>
           )}
-          <div
-            className={
-              Number(e.vertical)
-                ? "writing-vertical max-h-[32rem] overflow-x-auto text-lg leading-loose"
-                : "text-lg leading-loose"
-            }
-          >
-            <AnnotatedText text={String(e.body)} />
-          </div>
+<ReadingOrientation className="text-lg leading-loose"><AnnotatedText text={String(e.body)}/></ReadingOrientation>
           {e.rhyme && (
             <p className="text-sm text-ink-soft">
               <UiText text="韵脚提示：" />

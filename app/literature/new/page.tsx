@@ -4,7 +4,7 @@ import { getSession } from "@/lib/auth";
 import { UiText, UiInput, UiTextarea } from "@/components/UiText";
 import LiteraryForm from "@/components/LiteraryForm";
 export const dynamic = "force-dynamic";
-export default async function NewScroll() {
+export default async function NewScroll({searchParams}:{searchParams:Promise<{pouch?:string}>}) {
   await waitDb();
   const s = await getSession();
   if (!s) redirect("/login");
@@ -15,6 +15,13 @@ export default async function NewScroll() {
     })
   ).rows[0];
   if (!me?.literary_name) redirect("/identity");
+  const requested=(await searchParams).pouch;
+  const ids=(typeof requested==="string"?requested.split(","):[]).slice(0,3).filter(id=>/^[0-9a-f-]{36}$/i.test(id));
+  const seeds=ids.length?(await db.execute({
+    sql:"SELECT id,body FROM verse_pouch WHERE owner_id=? AND id IN ("+ids.map(()=>"?").join(",")+")",
+    args:[s.uid,...ids],
+  })).rows:[];
+  const opening=ids.flatMap(id=>seeds.filter(row=>row.id===id).map(row=>String(row.body))).join("\n");
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <header className="space-y-3">
@@ -112,7 +119,7 @@ export default async function NewScroll() {
               <UiText text="正文（最多一万字）" />
             </span>
             <UiTextarea
-              name="body"
+              name="body" defaultValue={opening}
               required
               rows={12}
               className="input w-full"

@@ -706,3 +706,13 @@ textarea.input {line-height:1.95;padding:1rem;}
   to { transform: translateY(-12px) scale(1.4); opacity:0; }
 }
 @media (prefers-reduced-motion: reduce) { .quiet-smoke { animation: none; } }
+
+.reading-scroll { max-width: 100%; overflow-x: auto; }
+.reading-columns {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  block-size: max-content;
+  inline-size: min(60svh, 32rem);
+  line-height: 2.1;
+}
+@media print { .reading-columns { writing-mode: horizontal-tb; inline-size: auto; } }
