@@ -288,6 +288,11 @@ export async function upgradeSchema(db: Client) {
       await tx.execute("CREATE TABLE pastime_stream_skip (day TEXT NOT NULL, owner TEXT NOT NULL, PRIMARY KEY(day,owner))");
       await tx.execute({sql:"INSERT INTO schema_migrations VALUES(11,?)",args:[Date.now()]});
     }
+    if (!(await tx.execute("SELECT version FROM schema_migrations WHERE version=12")).rows.length) {
+      await tx.execute("CREATE TABLE verse_pouch (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, body TEXT NOT NULL, created_at INTEGER NOT NULL)");
+      await tx.execute("CREATE INDEX verse_pouch_owner ON verse_pouch(owner_id,created_at,id)");
+      await tx.execute({sql:"INSERT INTO schema_migrations VALUES(12,?)",args:[Date.now()]});
+    }
     const cols = (await tx.execute("PRAGMA table_info(users)")).rows.map((c) =>
       String(c.name),
     );

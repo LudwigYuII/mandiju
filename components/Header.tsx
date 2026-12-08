@@ -39,6 +39,7 @@ export default function Header() {
           <Link href="/flower-paper" className="hover:text-ink"><UiText text="花笺"/></Link>
           <Link href="/quiet" className="hover:text-ink"><UiText text="同在一处"/></Link>
           <Link href="/pastimes" className="hover:text-ink"><UiText text="雅戏与收藏"/></Link>
+          <Link href="/desk" className="hover:text-ink"><UiText text="案头"/></Link>
           <NotificationBell />
           <Link
             href="/settings"

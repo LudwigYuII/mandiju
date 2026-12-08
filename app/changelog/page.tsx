@@ -3,6 +3,12 @@ import { UiText } from "@/components/UiText";
 import Reveal from "@/components/Reveal";
 
 const LOG: { v: string; date: string; items: string[] }[] = [
+  {v:"v3.2 · 案头",date:"2026-12-08",items:[
+    "信件与作品可自行切换横排和直排，浏览器记住阅读偏好。",
+    "诗囊私藏碎句，抽三句后可带入唱和卷。",
+    "今日签附古诗出处，可夹在落叶里赠给笔友。",
+    "可在浏览器内将照片处理成水墨风或拓片风，加题句后保存。",
+  ]},
   {v:"v3.1 · 雅戏与收藏",date:"2026-11-24",items:[
     "新增曲水流觞、联句与对对子、节令灯谜。",
     "书斋门庭可陈列博古架清玩，莳花可养一盆随日子慢长的植物。",

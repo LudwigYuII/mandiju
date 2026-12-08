@@ -1,3 +1,4 @@
+import ReadingOrientation from "@/components/ReadingOrientation";
 import { UiText } from "@/components/UiText";
 
 import Link from "next/link";
@@ -352,13 +353,7 @@ export default async function LetterPage({
             <h1 className="mt-5 text-2xl font-semibold tracking-tight">
               {String(l.title)}
             </h1>
-            <div
-              className={`mt-3 ${l.genre === "poem" ? "poem" : "prose-letter"} text-[17px] ${
-                isVertical ? "writing-vertical" : ""
-              }`}
-            >
-              {String(l.body)}
-            </div>
+<ReadingOrientation className={`${l.genre === "poem" ? "poem" : "prose-letter"} text-[17px]`}>{String(l.body)}</ReadingOrientation>
 
             {/* 普通信的照片：像一张贴在信纸上的相片（白边、轻微倾斜、柔和投影） */}
             {!isPostcard && l.image && !burned && (
