@@ -3,6 +3,10 @@ import { UiText } from "@/components/UiText";
 import Reveal from "@/components/Reveal";
 
 const LOG: { v: string; date: string; items: string[] }[] = [
+  {v:"v3.4 · 翻笺",date:"2026-12-14",items:[
+    "今日一签可翻面查阅出处，夹叶赠友的入口常在笺旁。",
+    "书斋窗前添一幅冬日湖景，案头的小屏入口与夜间阅读配色一并调整。",
+  ]},
   {v:"v3.3 · 归砚",date:"2026-12-14",items:[
     "案头展开山水横卷，续写最近的草稿，也可将今日签夹叶赠友。",
     "五处导航收拢站内去处，书斋增添临水窗景。",
