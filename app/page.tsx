@@ -1,3 +1,4 @@
+import VersePaper from "@/components/VersePaper";
 import {UiText} from "@/components/UiText";
 import Link from "next/link";
 import {db,waitDb} from "@/lib/db";
@@ -33,8 +34,7 @@ export default async function Home(){
  </div>
  </section>
  <div className="folio-links">{links.map(([title,caption,url])=><Link key={url} href={url}><h2><UiText text={title}/><span>↗</span></h2><p><UiText text={caption}/></p></Link>)}</div>
- <section className="verse-leaf"><div><small><UiText text="今日一签"/></small><p><UiText text={line}/></p><small><UiText text={source}/></small></div>
- <Link href={me?"/desk?tab=verse":"/about"}><UiText text={me?"夹叶赠友":"关于慢递局"}/> →</Link></section>
- <div className="flex flex-wrap justify-center gap-7 text-sm">{[["共读一页","/reading"],["赴一场雅集","/gatherings"],["手谈一局","/go"],["循墨云游","/travel"]].map(([label,url])=><Link key={url} href={url}><UiText text={label}/></Link>)}</div>
+ <VersePaper line={line} source={source} signedIn={!!me}/>
+ <div className="desk-paths">{[["共读一页","/reading"],["赴一场雅集","/gatherings"],["手谈一局","/go"],["循墨云游","/travel"]].map(([label,url])=><Link key={url} href={url}><UiText text={label}/></Link>)}</div>
  </div>
 }
