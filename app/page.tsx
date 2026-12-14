@@ -1,95 +1,40 @@
-import { UiText } from "@/components/UiText";
-
-import SeasonalHeader from "@/components/SeasonalHeader";
+import {UiText} from "@/components/UiText";
 import Link from "next/link";
-import { db, waitDb } from "@/lib/db";
-import { gateOnboard } from "@/lib/onboard";
-import { todayFirstDay } from "@/lib/calendar";
-import { siteDateKey, SITE_TIME_ZONE } from "@/lib/time";
-export const dynamic = "force-dynamic";
-export default async function Home() {
-  await waitDb();
-  const sess = await gateOnboard();
-  const day = todayFirstDay();
-  const arrival = sess
-    ? (
-        await db.execute({
-          sql: "SELECT 1 FROM letters WHERE recipient_id=? AND author_id<>? AND deliver_at<=? AND burned=0 LIMIT 1",
-          args: [sess.uid, sess.uid, Date.now()],
-        })
-      ).rows.length > 0
-    : false;
-  return (
-    <div className="desk space-y-12">
-      <header className="desk-heading">
-        <p className="text-sm tracking-widest text-ink-soft">
-          <UiText text={"现代文人雅集"} />
-        </p>
-        <h1 className="mt-5 text-4xl tracking-widest md:text-5xl">
-          <UiText text={"慢递局"} />
-        </h1>
-        <p className="mt-5 max-w-lg leading-loose text-ink-soft">
-          <UiText text={"以被回信取代被看见，以真正的往来取代持续的曝光。"} />
-        </p>
-      </header>
-      <div className="border-y border-black/10 py-4 text-sm text-ink-soft dark:border-white/10">
-        <time>{siteDateKey()}</time>
-        {day && <span> · {day.name}</span>}
-        <span className="ml-3 text-xs">
-          <UiText text={"公共时间："} />
-          {SITE_TIME_ZONE}
-        </span>
-      </div>
-      <SeasonalHeader/>
-      <section className="grid gap-6 sm:grid-cols-2">
-        <Link className="desk-link" href={sess ? "/write" : "/login"}>
-          <h2>
-            <UiText text={"写一封信"} />
-          </h2>
-          <p>
-            <UiText text={"慢慢写，不必急着得到回答。"} />
-          </p>
-        </Link>
-        <Link className="desk-link" href={sess ? "/mail" : "/login"}>
-          <h2>
-            <UiText text={"打开信匣"} />
-          </h2>
-          <p>
-            <UiText
-              text={
-                arrival ? "有信抵达，留待闲时展读。" : "旧笺与往来，都在这里。"
-              }
-            />
-          </p>
-        </Link>
-        <Link
-          className="desk-link"
-          href={sess ? `/study/${encodeURIComponent(sess.pen)}` : "/login"}
-        >
-          <h2>
-            <UiText text={"回到书斋"} />
-          </h2>
-          <p>
-            <UiText text={"安放自己的文字与日常。"} />
-          </p>
-        </Link>
-        <Link className="desk-link" href="/letters">
-          <h2>
-            <UiText text={"翻阅公共书页"} />
-          </h2>
-          <p>
-            <UiText text={"阅读作者主动公开的作品。"} />
-          </p>
-        </Link>
-        <Link className="desk-link" href="/literature"><h2><UiText text="展一卷唱和"/></h2><p><UiText text="诸友依序相和，不计高下。"/></p></Link>
-        <Link className="desk-link" href="/gatherings"><h2><UiText text="赴一场雅集"/></h2><p><UiText text="同题闲叙，散席留序。"/></p></Link>
-        <Link className="desk-link" href="/reading"><h2><UiText text="共读一页"/></h2><p><UiText text="抄几行古文，留一段自己的札记。"/></p></Link>
-        <Link className="desk-link" href="/journal"><h2><UiText text="翻一册季刊"/></h2><p><UiText text="诸友自愿投稿，核定后成帙。"/></p></Link>
-        <Link className="desk-link" href="/travel"><h2><UiText text="循墨点云游"/></h2><p><UiText text="读一处行旅，记一段远方。"/></p></Link>
-      </section>
-      <p className="border-t border-black/10 pt-6 text-sm leading-loose text-ink-soft dark:border-white/10">
-        <UiText text={"有古意，而不作古；有人情，而不喧哗。"} />
-      </p>
-    </div>
-  );
+import {db,waitDb} from "@/lib/db";
+import {gateOnboard} from "@/lib/onboard";
+import {dailyVerse} from "@/lib/desk-poems";
+import {seasonalTheme} from "@/lib/seasonal-service";
+import {siteDateKey,SITE_TIME_ZONE} from "@/lib/time";
+export const dynamic="force-dynamic";
+
+export default async function Home(){
+ await waitDb();
+ const me=await gateOnboard();
+ const [line,source]=dailyVerse();
+ const season=seasonalTheme();
+ const draft=me&&(await db.execute({sql:"SELECT 1 FROM drafts WHERE user_id=? LIMIT 1",args:[me.uid]})).rows.length>0;
+ const links=me?[
+ ["信匣","展读来信，翻看往来","/mail"],
+ ["鸿雁簿","读一篇小序，认识新笔友","/friends"],
+ ["我的书斋","整理门庭，安放清玩","/study/"+encodeURIComponent(me.pen)]
+ ]:[
+ ["公共书页","读一封作者愿意分享的信","/letters"],
+ ["岁时历","循节气，看看时令风物","/seasons"],
+ ["初来此地","了解邀请与通信规则","/rules"]
+ ];
+ return <div className="folio">
+ <section className="scroll-art">
+ <Link href="/seasons" className="text-sm tracking-widest" title={SITE_TIME_ZONE}>{siteDateKey().replaceAll("-"," · ")}　<UiText text={season.term}/></Link>
+ <h1><UiText text={me?"今日案头":"慢递局"}/></h1>
+ <p>{me?<>{me.pen}<UiText text={draft?"，上回的草稿还在。":"，展信佳。"}/></>:<UiText text="一处凭邀请加入的中文书信雅集。"/>}</p>
+ <div className="mt-7 flex items-center gap-6 text-sm">
+ <Link className="ink-button" href={me?"/write":"/login"}><UiText text={me?(draft?"续写草稿":"提笔写信"):"登录入席"}/>　→</Link>
+ <Link className="underline underline-offset-8" href={me?"/desk":"/letters"}><UiText text={me?"拾句入囊":"先读一封信"}/></Link>
+ </div>
+ </section>
+ <div className="folio-links">{links.map(([title,caption,url])=><Link key={url} href={url}><h2><UiText text={title}/><span>↗</span></h2><p><UiText text={caption}/></p></Link>)}</div>
+ <section className="verse-leaf"><div><small><UiText text="今日一签"/></small><p><UiText text={line}/></p><small><UiText text={source}/></small></div>
+ <Link href={me?"/desk?tab=verse":"/about"}><UiText text={me?"夹叶赠友":"关于慢递局"}/> →</Link></section>
+ <div className="flex flex-wrap justify-center gap-7 text-sm">{[["共读一页","/reading"],["赴一场雅集","/gatherings"],["手谈一局","/go"],["循墨云游","/travel"]].map(([label,url])=><Link key={url} href={url}><UiText text={label}/></Link>)}</div>
+ </div>
 }

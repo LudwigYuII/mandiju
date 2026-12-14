@@ -3,6 +3,12 @@ import { UiText } from "@/components/UiText";
 import Reveal from "@/components/Reveal";
 
 const LOG: { v: string; date: string; items: string[] }[] = [
+  {v:"v3.3 · 归砚",date:"2026-12-14",items:[
+    "案头展开山水横卷，续写最近的草稿，也可将今日签夹叶赠友。",
+    "五处导航收拢站内去处，书斋增添临水窗景。",
+    "布置书斋时可自愿加入鸿雁簿，凭公开小序结识笔友。",
+    "写信新增专注模式，可随手存稿，火漆与邮票收进装帧栏。",
+  ]},
   {v:"v3.2 · 案头",date:"2026-12-08",items:[
     "信件与作品可自行切换横排和直排，浏览器记住阅读偏好。",
     "诗囊私藏碎句，抽三句后可带入唱和卷。",

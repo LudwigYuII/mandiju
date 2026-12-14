@@ -77,7 +77,7 @@ export default async function StudyPage({
   })).rows;
   return (
     <div className="mx-auto max-w-3xl space-y-9">
-      <header className="border-b border-[var(--paper-edge)] pb-7 space-y-4">
+      <header className="study-view border-b border-[var(--paper-edge)] pb-7 space-y-4">
         <p className="text-xs tracking-widest text-ink-soft">
           <UiText text="门庭 · 书斋" />
         </p>

@@ -63,6 +63,9 @@ export default async function EditStudy() {
               className="input w-full"
             />
           </label>
+          <label className="block leading-loose text-sm">
+            <input type="checkbox" name="directory" defaultChecked={Number(p?.directory_open)===1}/> <UiText text="加入鸿雁簿，向站内书友展示笔名与公开小序。取消勾选保存即可退出。闭关或谢客期间暂停展示。"/>
+          </label>
         </section>
         <section className="card space-y-5 p-6">
           <label className="block space-y-2">

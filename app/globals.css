@@ -716,3 +716,54 @@ textarea.input {line-height:1.95;padding:1rem;}
   line-height: 2.1;
 }
 @media print { .reading-columns { writing-mode: horizontal-tb; inline-size: auto; } }
+
+/* 归砚 */
+:root{--pine:#30584c}
+.dark{--pine:#a7c9b9}
+.station{position:sticky;top:0;z-index:40;background:var(--paper);border-bottom:1px solid var(--paper-edge)}
+.station-bar,.directory,.folio-links,.verse-leaf,.folio-links h2{display:flex;align-items:center;justify-content:space-between}
+.station-bar{max-width:68rem;padding:14px 20px;margin:auto}
+.directory{gap:clamp(1rem,3vw,3rem);font-size:15px;letter-spacing:.12em}
+.directory>div{position:relative}
+.directory button{padding:.6rem 0;cursor:pointer}
+.directory button[aria-expanded=true],.directory button:hover,.folio-links span,.verse-leaf small{color:var(--vermilion,#963a30)}
+.index-sheet{position:absolute;top:100%;left:50%;transform:translateX(-50%);background:var(--paper);border:1px solid var(--paper-edge);box-shadow:0 20px 40px #34230618;width:12rem;padding:.6rem}
+.index-sheet a{display:block;padding:.75rem}
+.index-sheet a:hover,.index-sheet a:focus-visible{background:var(--paper2)}
+.ink-button{display:inline-flex;background:#294e42;color:#fff9ed!important;padding:.7rem 1.35rem;border-radius:3px;font-size:14px;letter-spacing:.12em}
+.ink-button:hover{background:#41695d}
+.page-width:has(>.folio){max-width:65.5rem}
+.scroll-art{background:#f6e5c9 url(/assets/guiyan.webp) center/cover no-repeat;color:#253f36;padding:clamp(2rem,5vw,4.5rem);min-height:clamp(315px,33vw,360px);overflow-wrap:anywhere}
+.scroll-art h1{font-size:clamp(2.6rem,5vw,4rem);letter-spacing:.18em;line-height:1.35;margin:1.25rem 0 .7rem;font-weight:400}
+.dark .scroll-art{background-color:#21362f;background-blend-mode:soft-light;color:#faf2df}
+.dark .ink-button{background:#bed5c8;color:#18342c!important}
+.folio-links{margin:2rem 0;align-items:stretch}
+.folio-links a{flex:1;padding:1rem 3%;border-right:1px solid var(--paper-edge)}
+.folio-links a:last-child{border:0}
+.folio-links h2{font-size:1.3rem;letter-spacing:.1em;color:var(--pine)}
+.folio-links p{margin-top:.6rem;color:var(--ink-soft);font-size:.9rem}
+.folio-links a:hover{background:var(--paper2)}
+.verse-leaf{padding:2rem 3%;border-block:1px solid var(--paper-edge);margin-bottom:2rem;gap:1rem}
+.verse-leaf p{font-size:clamp(1.15rem,2.5vw,1.65rem);letter-spacing:.1em;margin:.7rem 0}
+.verse-leaf a{font-size:.9rem;flex-shrink:0;color:var(--pine)}
+.study-view:before{content:"";display:block;height:9rem;background:url(/assets/guiyan.webp) right 80%/cover}
+.dark .study-view:before{opacity:.65}
+body:has(.quiet-writing) :is(.station,footer){display:none}
+.quiet-writing{position:fixed;inset:0;z-index:60;background:var(--paper);overflow:auto;padding:calc(1.5rem + env(safe-area-inset-top)) max(1.25rem,calc((100vw - 42rem)/2)) 3rem}
+body:has(.quiet-writing){overflow:hidden}
+.quiet-writing textarea{min-height:60dvh;line-height:2.2;font-size:1.15rem}
+@media(max-width:740px){
+.station-bar{flex-wrap:wrap;padding:9px 16px 0}
+.directory{width:100%;order:3;position:relative;gap:0}
+.directory>div{position:static}
+.directory button{min-height:44px}
+.index-sheet{width:100%;display:grid;grid-template-columns:1fr 1fr;max-height:60dvh;overflow:auto}
+.scroll-art{padding:1.6rem 1.25rem 10rem;background-image:linear-gradient(#f8e7cd 42%,transparent 78%),url(/assets/guiyan.webp);background-size:100% 100%,auto 56%;background-position:right bottom}
+.dark .scroll-art{background-image:linear-gradient(#21362f 42%,transparent 78%),url(/assets/guiyan.webp);background-blend-mode:normal,soft-light}
+.folio-links{display:block;margin:1rem 0}
+.folio-links a{display:block;border:0;border-bottom:1px solid var(--paper-edge)}
+.verse-leaf{align-items:start;flex-direction:column}
+}
+.writing-room:has(.quiet-writing) > :not(:has(.quiet-writing)),
+.writing-room:has(.quiet-writing) form:has(.quiet-writing) > :not(.quiet-writing),
+.writing-room:has(.quiet-writing) > div:has(.quiet-writing) > :not(form){display:none}
