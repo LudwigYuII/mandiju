@@ -3,6 +3,10 @@ import { UiText } from "@/components/UiText";
 import Reveal from "@/components/Reveal";
 
 const LOG: { v: string; date: string; items: string[] }[] = [
+  {v:"v3.5 · 舒卷",date:"2026-12-14",items:[
+    "读普通信件和作品时，可选三档字号，也可加宽行距。浏览器会记住这些设置。",
+    "直排长文从最右一列读起，向左翻阅。",
+  ]},
   {v:"v3.4 · 翻笺",date:"2026-12-14",items:[
     "今日一签可翻面查阅出处，夹叶赠友的入口常在笺旁。",
     "书斋窗前添一幅冬日湖景，案头的小屏入口与夜间阅读配色一并调整。",
