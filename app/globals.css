@@ -707,15 +707,41 @@ textarea.input {line-height:1.95;padding:1rem;}
 }
 @media (prefers-reduced-motion: reduce) { .quiet-smoke { animation: none; } }
 
+.reading-tools button {
+  min-height: 2.75rem;
+  padding-inline: .65rem;
+  color: var(--ink-soft);
+  border: 1px solid var(--paper-edge);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.reading-tools [role="group"] button:not(:first-child) {
+  margin-inline-start: -1px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.reading-tools [role="group"] button:not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.reading-tools button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.reading-tools button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; z-index: 1; }
 .reading-scroll { max-width: 100%; overflow-x: auto; }
 .reading-columns {
   writing-mode: vertical-rl;
   text-orientation: mixed;
   block-size: max-content;
+  max-width: none;
   inline-size: min(60svh, 32rem);
   line-height: 2.1;
 }
-@media print { .reading-columns { writing-mode: horizontal-tb; inline-size: auto; } }
+@media print {
+  .reading-scroll { direction: ltr; overflow: visible; }
+  .reading-columns { writing-mode: horizontal-tb; inline-size: auto; block-size: auto; }
+}
 
 /* 归砚 */
 :root{--pine:#30584c}
