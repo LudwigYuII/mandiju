@@ -82,8 +82,9 @@ export async function studyMutation(
       const name = plainText(data.name, 20);
       if (name && Array.from(name).length < 2)
         throw new Error("书斋名请写二至二十字");
-      const intro = plainText(data.public_intro, 500),
-        note = plainText(data.inner_note, 5000);
+      const intro=plainText(data.public_intro,500);
+      if(data.directory==="on"&&!intro) throw new Error("请先写一段门庭小序");
+      const note = plainText(data.inner_note, 5000);
       const revision = Number(data.revision);
       if (!Number.isSafeInteger(revision) || revision < 0)
         throw new Error("请刷新书斋再保存");
@@ -92,13 +93,14 @@ export async function studyMutation(
         args: [actor, now],
       });
       const r = await tx.execute({
-        sql: "UPDATE study_profiles SET name=?,public_intro=?,inner_note=?,visits_closed=?,gifts_closed=?,revision=revision+1,updated_at=? WHERE owner_id=? AND revision=?",
+        sql: "UPDATE study_profiles SET name=?,public_intro=?,inner_note=?,visits_closed=?,gifts_closed=?,directory_open=?,revision=revision+1,updated_at=? WHERE owner_id=? AND revision=?",
         args: [
           name,
           intro,
           note,
           data.visits_closed === "on" ? 1 : 0,
           data.gifts_closed === "on" ? 1 : 0,
+          data.directory === "on" ? 1 : 0,
           now,
           actor,
           revision,

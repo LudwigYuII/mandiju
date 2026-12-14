@@ -35,6 +35,19 @@ test("study authorization, visit lifecycle, gifts and blocked delivery use real 
         args: [id, id + "@example.test", name, "not-a-login", name, now],
       });
     const run = (a, op, d, t = now) => studyMutation(db, a, op, d, t);
+    const {openStudies}=require("../lib/guestbook.ts");
+    const directory=()=>openStudies(db,"b",now);
+    const profile={public_intro:"聊聊故乡",inner_note:"私密",revision:"0"};
+    await run("g","profile",profile);
+    assert.equal((await directory()).length,0);
+    await run("g","profile",{...profile,revision:"1",directory:"on"});
+    assert.deepEqual((await directory()).map(r=>Object.keys(r).sort()),[["pen_name","public_intro"]]);
+    assert.equal((await openStudies(db,"g",now)).length,0);
+    await run("g","block",{target:"b"});
+    assert.equal((await directory()).length,0);
+    await run("g","unblock",{target:"b"});
+    await run("g","profile",{...profile,revision:"2"});
+    assert.equal((await directory()).length,0);
     await run("a", "profile", {
       name: "小窗书斋",
       public_intro: "公开序",

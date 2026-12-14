@@ -172,6 +172,16 @@ export default function WriteForm({
   const [title, setTitle] = useState(
     initialDraft?.title ?? (reply ? `回：《${reply.title}》` : ""),
   );
+  const [quiet,setQuiet]=useState(false);
+  const editor=useRef<HTMLDivElement>(null);
+  const toggle=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    if(!quiet)return;
+    editor.current?.querySelector("textarea")?.focus();
+    function close(e:KeyboardEvent){if(e.key==="Escape"&&!e.isComposing)setQuiet(false)}
+    document.addEventListener("keydown",close);
+    return ()=>{document.removeEventListener("keydown",close);toggle.current?.focus()};
+  },[quiet]);
   const [body, setBody] = useState(initialDraft?.body ?? "");
   const [city, setCity] = useState(initialDraft?.city ?? "");
   const [weatherCode, setWeatherCode] = useState<number | null>(null);
@@ -429,7 +439,7 @@ export default function WriteForm({
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!sendKey || recipient === "__choose__") return;
+    if (quiet || !sendKey || recipient === "__choose__") return;
     if (
       recipient === "__public__" &&
       !window.confirm("这篇作品将公开，访客也可能阅读。确认公开寄出？")
@@ -663,6 +673,13 @@ export default function WriteForm({
           </div>
         </section>
 
+        <div ref={editor} className={quiet?"quiet-writing space-y-5":"space-y-3"}>
+        <div className="flex items-center justify-between text-sm text-ink-soft">
+         <button ref={toggle} type="button" className="underline underline-offset-4" aria-pressed={quiet} onClick={()=>setQuiet(!quiet)}><UiText text={quiet?"返回信笺":"专注写作"}/></button>
+         <span>{Array.from(body).length} <UiText text="字"/></span>
+         {quiet&&<button type="button" disabled={saving||uploading} onClick={saveDraft}><UiText text={saving?"保存中…":"存草稿"}/></button>}
+        </div>
+        {quiet&&draftMsg&&<p role="status">{draftMsg}</p>}
         {/* 正文 / 明信片 */}
         <section className="card glass space-y-3 p-5">
           {isPostcard ? (
@@ -731,6 +748,7 @@ export default function WriteForm({
           )}
         </section>
 
+        </div>
         {/* 照片（非明信片可选） */}
         {!isPostcard && (
           <section>
@@ -839,6 +857,8 @@ export default function WriteForm({
           )}
         </section>
 
+        <details className="space-y-6">
+          <summary className="cursor-pointer py-3"><UiText text="装帧 · 火漆与邮票"/></summary>
         {/* 火漆封缄 */}
         <section>
           <h3 className="mb-2.5 text-sm font-semibold">
@@ -963,6 +983,7 @@ export default function WriteForm({
           </p>
         </section>
 
+        </details>
         {/* 官戳 */}
         <section>
           <h3 className="mb-2.5 text-sm font-semibold">

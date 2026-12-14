@@ -288,7 +288,7 @@ export default async function Home({
         <div className="flex items-center justify-between px-1 text-sm">
           {page > 1 ? (
             <Link
-              href={page === 2 ? "/" : `/letters?page=${page - 1}`}
+              href={page === 2 ? "/letters" : `/letters?page=${page - 1}`}
               className="text-ink-soft hover:text-ink"
             >
               <UiText text={"← 更新的信"} />

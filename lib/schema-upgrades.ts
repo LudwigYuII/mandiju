@@ -293,6 +293,10 @@ export async function upgradeSchema(db: Client) {
       await tx.execute("CREATE INDEX verse_pouch_owner ON verse_pouch(owner_id,created_at,id)");
       await tx.execute({sql:"INSERT INTO schema_migrations VALUES(12,?)",args:[Date.now()]});
     }
+    if (!(await tx.execute("SELECT version FROM schema_migrations WHERE version=13")).rows.length) {
+      await tx.execute("ALTER TABLE study_profiles ADD COLUMN directory_open INTEGER NOT NULL DEFAULT 0");
+      await tx.execute({sql:"INSERT INTO schema_migrations VALUES(13,?)",args:[Date.now()]});
+    }
     const cols = (await tx.execute("PRAGMA table_info(users)")).rows.map((c) =>
       String(c.name),
     );

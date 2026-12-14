@@ -9,7 +9,7 @@
   });
   try {
     await upgradeSchema(db);
-    console.log("Additive schema version 12 is ready.");
+    console.log("Additive schema version 13 is ready.");
   } finally {
     db.close();
   }

@@ -2,7 +2,8 @@ import { UiText, UiInput } from "@/components/UiText";
 
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { waitDb } from "@/lib/db";
+import {openStudies} from "@/lib/guestbook";
+import { db,waitDb } from "@/lib/db";
 import { gateOnboard } from "@/lib/onboard";
 import {
   friendList,
@@ -32,11 +33,12 @@ export default async function FriendsPage({
 
   const { q = "" } = await searchParams;
 
-  const [friends, incoming, outgoing, results] = await Promise.all([
+  const [friends, incoming, outgoing, results, studies] = await Promise.all([
     friendList(sess.uid),
     pendingRequestsFor(sess.uid, "in"),
     pendingRequestsFor(sess.uid, "out"),
     q.trim() ? searchPen(q.trim(), sess.uid) : Promise.resolve([]),
+    openStudies(db,sess.uid),
   ]);
 
   const withStatus = await Promise.all(
@@ -57,6 +59,15 @@ export default async function FriendsPage({
         </p>
       </div>
 
+      <section className="space-y-4 border-y border-[var(--paper-edge)] py-6">
+        <div className="flex items-center justify-between"><h2 className="text-xl tracking-widest"><UiText text="鸿雁簿"/></h2>
+        <Link className="text-sm underline underline-offset-4" href="/study/edit"><UiText text="题序或退出"/></Link></div>
+        <p className="text-sm text-ink-soft"><UiText text="这里仅列出自愿结交笔友的书斋。先去拜访，再决定是否递上笔友申请。"/></p>
+        {studies.length?<div className="grid gap-4 sm:grid-cols-2">{studies.map(s=><Link className="card block p-5" key={String(s.pen_name)} href={"/study/"+encodeURIComponent(String(s.pen_name))}>
+          <h3>{String(s.pen_name)}　↗</h3><p className="mt-3 line-clamp-3 break-words text-sm leading-loose">{String(s.public_intro)}</p>
+        </Link>)}</div>:<p className="text-sm"><UiText text="暂无可拜访的书斋。你可以在小序里留一个想与人聊的问题。"/></p>}
+        <Link href="/letters" className="inline-block text-sm underline underline-offset-4"><UiText text="也可以从公共书页认识作者"/></Link>
+      </section>
       {/* 找笔友 */}
       <section
         className="card glass rise p-5"
