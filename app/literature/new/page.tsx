@@ -1,10 +1,11 @@
+import {sample} from "@/app/fengya/atlas";
 import { redirect } from "next/navigation";
 import { db, waitDb } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import { UiText, UiInput, UiTextarea } from "@/components/UiText";
 import LiteraryForm from "@/components/LiteraryForm";
 export const dynamic = "force-dynamic";
-export default async function NewScroll({searchParams}:{searchParams:Promise<{pouch?:string}>}) {
+export default async function NewScroll({searchParams}:{searchParams:Promise<{pouch?:string;motif?:string}>}) {
   await waitDb();
   const s = await getSession();
   if (!s) redirect("/login");
@@ -119,7 +120,7 @@ export default async function NewScroll({searchParams}:{searchParams:Promise<{po
               <UiText text="正文（最多一万字）" />
             </span>
             <UiTextarea
-              name="body" defaultValue={opening}
+              name="body" defaultValue={opening||sample((await searchParams).motif)}
               required
               rows={12}
               className="input w-full"
@@ -147,3 +148,4 @@ export default async function NewScroll({searchParams}:{searchParams:Promise<{po
     </div>
   );
 }
+

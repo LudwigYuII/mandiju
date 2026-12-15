@@ -8,9 +8,9 @@ export default function Directory({study}:{study:string}){
  const groups=[
  [["今日案头","/"],["诗囊","/desk"],["今日签","/desk?tab=verse"],["水墨滤镜","/desk?tab=ink"],["岁时历","/seasons"],["设置","/settings"]],
  [["写一封信","/write"],["信匣","/mail"],["笔友与鸿雁簿","/friends"],["尺牍集","/letterbooks"],["花笺","/flower-paper"],["邮票册","/stamps"]],
- [["我的书斋",study],["布置书斋","/study/edit"],["拜帖与赠答","/visits"],["博古架","/pastimes?tab=shelf"]],
+ [["万象谱","/fengya"],["文渊阁","/fengya?q=全诗"],["翰墨台","/fengya?tab=write"],["私人文集","/volumes"],["我的书斋",study],["布置书斋","/study/edit"],["拜帖与赠答","/visits"],["博古架","/pastimes?tab=shelf"]],
  [["赴雅集","/gatherings"],["公共书页","/letters"],["同题","/topics"],["唱和卷","/literature"],["共读","/reading"],["季刊","/journal"]],
- [["云游","/travel"],["围棋","/go"],["雪夜访戴","/snow"],["同在一处","/quiet"],["雅戏与收藏","/pastimes"]]
+ [["雅戏馆","/pastimes/hall"],["故人游","/pastimes/hall#su"],["云游","/travel"],["围棋","/go"],["雪夜访戴","/snow"],["同在一处","/quiet"],["雅戏与收藏","/pastimes"]]
  ];
  const [open,set]=useState(-1), nav=useRef<HTMLElement>(null);
  const path=usePathname();
@@ -27,3 +27,4 @@ export default function Directory({study}:{study:string}){
  </div>)}
  </nav>
 }
+

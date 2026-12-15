@@ -760,3 +760,10 @@
   justify-content: center;
   gap: 0.6rem;
 }
+.playhall nav button small{white-space:normal;line-height:1.6;letter-spacing:0;display:block;margin-top:.4rem}
+.playhall nav button{height:auto;min-width:0;overflow-wrap:anywhere}
+.su-route{display:flex;justify-content:space-around;list-style:none;padding:.8rem 0;border-block:1px solid var(--paper-edge);margin:1rem 0}
+.su-route li{writing-mode:vertical-rl;padding:.45rem .18rem;letter-spacing:.2em}
+.su-route [aria-current]{background:var(--vermilion);color:white;border-radius:3px}
+@media(max-width:480px){.playhall nav{grid-template-columns:repeat(2,minmax(0,1fr))}.playhall nav button,.playhall select,.playhall .howto button{min-height:44px}.playhall input{font-size:16px}}
+.playhall nav button{display:block;text-align:left}.playhall nav button small{font-size:.82rem;opacity:1}

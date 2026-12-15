@@ -1,3 +1,6 @@
+import {Day} from "./fengya/Day";
+import {classics} from "./fengya/atlas";
+import "./fengya/fy.css";
 import VersePaper from "@/components/VersePaper";
 import {UiText} from "@/components/UiText";
 import Link from "next/link";
@@ -14,6 +17,14 @@ export default async function Home(){
  const [line,source]=dailyVerse();
  const season=seasonalTheme();
  const draft=me&&(await db.execute({sql:"SELECT 1 FROM drafts WHERE user_id=? LIMIT 1",args:[me.uid]})).rows.length>0;
+ const day=siteDateKey()
+ const poem=classics[10+Math.floor(Date.parse(day)/86400000)%8]
+ const personal=me?(await db.execute({sql:`SELECT
+ EXISTS(SELECT 1 FROM letters WHERE recipient_id=? AND deliver_at<=?) mail,
+ EXISTS(SELECT 1 FROM literary_members WHERE user_id=? AND status='invited') invitation,
+ EXISTS(SELECT 1 FROM pastime_posts WHERE owner=? AND kind='scribe50' AND hidden=1 AND marked=0) books,
+ (SELECT json_extract(body,'$.id') FROM pastime_posts WHERE kind='hall37' AND hidden=1 AND (owner=? OR parent=?) AND created>? AND json_extract(body,'$.over')='' ORDER BY created DESC LIMIT 1) game`,
+ args:[me.uid,Date.now(),me.uid,me.uid,me.uid,me.uid,Date.now()-86400000]})).rows[0]:null
  const links=me?[
  ["信匣","展读来信，翻看往来","/mail"],
  ["鸿雁簿","读一篇小序，认识新笔友","/friends"],
@@ -33,8 +44,17 @@ export default async function Home(){
  <Link className="underline underline-offset-8" href={me?"/desk":"/letters"}><UiText text={me?"拾句入囊":"先读一封信"}/></Link>
  </div>
  </section>
+ {personal&&<div className="fy"><div className="ribbon">
+ {!!personal.mail&&<Link href="/mail"><UiText text="展读来信"/></Link>}
+ {!!personal.invitation&&<Link href="/literature"><UiText text="查看唱和邀约"/></Link>}
+ {!!personal.books&&<Link href="/volumes"><UiText text="合著邀请"/></Link>}
+ {personal.game!=null&&<Link href={"/pastimes/hall#resume"+Number(personal.game)}><UiText text="回到未完的棋局与雅戏"/></Link>}
+ </div></div>}
+ <Day day={day} term={season.term} quote={poem}/>
+ <div className="fy"><div className="ribbon">{[["万象谱","/fengya"],["文渊阁","/fengya?q=全诗"],["翰墨台","/fengya?tab=write"],["私人文集","/volumes"],["雅戏馆","/pastimes/hall"]].map(([label,url])=><Link key={url} href={url}><UiText text={label}/></Link>)}</div></div>
  <div className="folio-links">{links.map(([title,caption,url])=><Link key={url} href={url}><h2><UiText text={title}/><span>↗</span></h2><p><UiText text={caption}/></p></Link>)}</div>
  <VersePaper line={line} source={source} signedIn={!!me}/>
  <div className="desk-paths">{[["共读一页","/reading"],["赴一场雅集","/gatherings"],["手谈一局","/go"],["循墨云游","/travel"]].map(([label,url])=><Link key={url} href={url}><UiText text={label}/></Link>)}</div>
  </div>
 }
+

@@ -100,10 +100,11 @@ export default async function Pastimes({searchParams}:{searchParams:Promise<{tab
   }
   return <section className="mx-auto max-w-3xl space-y-6">
     <nav className="flex flex-wrap gap-4">{Object.entries(tabs).map(([key,label])=><Link key={key} href={'/pastimes?tab='+key} aria-current={tab===key?'page':undefined} className={tab===key?'underline underline-offset-4':''}><UiText text={label}/></Link>)}</nav>
-    <Link className="btn-ghost" href="/pastimes/hall">八席 · 象棋、六博、辨墨等 →</Link>
+    <Link className="btn-ghost" href="/pastimes/hall"><UiText text="十二席 · 故人游、象棋、辨墨等 →"/></Link>
     <h1 className="text-3xl"><UiText text={tabs[tab]}/></h1>
     {params.notice&&<p role="status"><UiText text={params.notice==='ok'?'已保存。':params.notice==='rate'?'操作过于频繁，请稍后再试。':'未能完成，请核对内容或当前活动状态。'}/></p>}
     {content}
   </section>;
 }
+
 

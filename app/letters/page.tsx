@@ -257,6 +257,12 @@ export default async function Home({
           </section>
         )}
 
+        {page===1&&<article className="card p-6 space-y-4 leading-loose">
+        <small><UiText text="慢递局来信 · 示例信"/></small>
+        <h2 className="text-xl"><UiText text="写给第一次推门的你"/></h2>
+        <p><UiText text="见字如面。昨天翻书，掉出一张旧车票。想了很久才记起那天去车站接我的人，也记起我们在雨里分吃的那只烤红薯。"/></p>
+        <p><UiText text="如果今天只写三行，你想把哪件小事讲给谁听？"/></p>
+        <Link className="underline" href={sess?"/write":"/fengya?tab=write"}><UiText text={sess?"提笔写信":"在本机试写几句"}/></Link></article>}
         {/* 时间线 */}
         <section className="space-y-4">
           {pageRows.length === 0 ? (
@@ -318,3 +324,4 @@ export default async function Home({
     </div>
   );
 }
+
