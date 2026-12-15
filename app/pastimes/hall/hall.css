@@ -524,7 +524,7 @@
 .playhall .choices > button:disabled {
   cursor: default;
 }
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   body:has(.playhall[data-playing="true"]) .station {
     position: static;
   }
@@ -674,7 +674,7 @@
 .playhall .river button {
   min-width: 44px;
 }
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .playhall[data-playing="true"] {
     min-height: 100dvh;
   }
