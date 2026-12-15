@@ -158,10 +158,95 @@
     overflow: visible;
   }
 }
-.archive55{scroll-margin-top:9rem}
-.archive55 .seek55{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:center}
-.archive55 article p{font-size:1.12rem;line-height:2.1;letter-spacing:.03em}
-.archive55 button{text-align:left;overflow-wrap:anywhere}
-.archive55 button:disabled{opacity:.45;cursor:default}
-.archive55 .bio55{padding:.75rem;background:var(--paper2);margin:.5rem 0}
-.archive55 details[open]>summary{color:var(--vermilion)}
+.archive55 {
+  scroll-margin-top: 9rem;
+}
+.archive55 .seek55 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+.archive55 article p {
+  font-size: 1.12rem;
+  line-height: 2.1;
+  letter-spacing: 0.03em;
+}
+.archive55 button {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.archive55 button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.archive55 .bio55 {
+  padding: 0.75rem;
+  background: var(--paper2);
+  margin: 0.5rem 0;
+}
+.archive55 details[open] > summary {
+  color: var(--vermilion);
+}
+
+#read56 {
+  scroll-margin-top: 9rem;
+}
+.fy .spot56 {
+  padding-inline: 1rem;
+  border-inline-start: 3px solid var(--vermilion);
+  background: color-mix(in srgb, var(--pine) 6%, transparent);
+}
+.fy .meter56 {
+  margin: 1rem 0;
+  border-block: 1px solid var(--paper-edge);
+  padding-bottom: 0.7rem;
+}
+.fy .score56,
+.fy .chars56 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+}
+.fy .score56 {
+  padding: 1rem;
+  color: var(--pine);
+  background: color-mix(in srgb, var(--pine) 6%, transparent);
+}
+.fy .chars56 {
+  gap: 0.25rem;
+}
+.fy .chars56 span {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  width: 2.85rem;
+  font-size: 1.25rem;
+}
+.fy .chars56 select {
+  width: 100%;
+  padding: 0 0 0 0.2rem;
+}
+.fy .diff56 {
+  color: var(--vermilion);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.fy .bank56 {
+  max-height: 15rem;
+  overflow: auto;
+  letter-spacing: 0.3em;
+}
+.fy .meter56 label {
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .fy .meter56 > select,
+  #read56 select {
+    width: 100%;
+  }
+  .fy .score56 {
+    font-size: 0.94rem;
+    padding: 0.6rem;
+  }
+}
