@@ -4,6 +4,7 @@ import { images, classics } from "./atlas";
 import { bank, poets } from "../pastimes/hall/canon";
 import { simple, useT } from "../pastimes/hall/words";
 import { Ink } from "./Ink";
+import Archive from "./Archive";
 import Prosody from "./Prosody";
 import Export from "../volumes/Export";
 const library = [...classics, ...bank].map((r) => [
@@ -16,12 +17,24 @@ export default function Studio({
   initial,
   motif,
   query,
+  slug = "",
 }: {
   user: string;
   initial: number;
   motif: number;
   query: string;
+  slug?: string;
 }) {
+  const [full, toggleFull] = useState(initial === 1 && query !== "全诗"),
+    [seed, seedSearch] = useState(query),
+    [target, jump] = useState(slug);
+  function explore(term: string) {
+    seedSearch(term);
+    jump("");
+    toggleFull(true);
+    show(1);
+    window.scrollTo(0, 0);
+  }
   const t = useT(),
     [tab, show] = useState(initial),
     [i, pick] = useState(motif),
@@ -83,7 +96,14 @@ export default function Studio({
         <small>{t("书斋 / 风雅")}</small>
         <nav className="ribbon">
           {["万象谱", "文渊阁", "翰墨台"].map((s, j) => (
-            <button key={s} aria-pressed={tab === j} onClick={() => show(j)}>
+            <button
+              key={s}
+              aria-pressed={tab === j}
+              onClick={() => {
+                if (j === 1 && tab !== 1) toggleFull(true);
+                show(j);
+              }}
+            >
               {t(s)}
             </button>
           ))}
@@ -143,8 +163,8 @@ export default function Studio({
               ))}
             </div>
             <h2>{t("同景异句")}</h2>
-            <button onClick={() => find(a[2])}>{t("读" + a[2])}</button>
-            <button onClick={() => find(a[1])}>
+            <button onClick={() => explore(a[2])}>{t("读" + a[2])}</button>
+            <button onClick={() => explore(a[1])}>
               {t("更多含「" + a[1] + "」的诗文")}
             </button>
             {matched.slice(0, 4).map((r, n) => (
@@ -158,68 +178,120 @@ export default function Studio({
         {tab === 1 && (
           <>
             <h1>{t("文渊阁")}</h1>
-            <input
-              aria-label={t("检索")}
-              value={q}
-              placeholder={t("篇名、朝代、作者、诗句或笔法")}
-              onChange={(e) => find(e.target.value)}
-            />
             <div className="ribbon">
-              {["", "全诗", "古文", "典故", "离别", "山水", "白描", "苏轼"].map(
-                (x) => (
-                  <button
-                    key={x}
-                    onClick={() => find(x)}
-                    aria-pressed={x === q}
-                  >
-                    {t(x || "全部")}
-                  </button>
-                ),
-              )}
-            </div>
-            <small>
-              {t(
-                rows.length +
-                  " 条 · 诗文据通行本选录，短评为本站导读，标签按作者归纳。",
-              )}
-            </small>
-            {rows
-              .slice(0, count)
-              .map(([era, author, work, line, ...tail], n) => (
-                <article key={n}>
-                  <small>
-                    {t(era)} ·{" "}
-                    <button onClick={() => find(author)}>{t(author)}</button>{" "}
-                    {t("《" + work + "》")}
-                  </small>
-                  <p style={{ fontSize: "1.22rem" }}>{t(line)}</p>
-                  {tail.length > 2 && <p>{t(tail[0] + " · " + tail[1])}</p>}
-                  <small>{t(tail.slice(-2).join(" "))}</small>
-                  <div className="ribbon">
-                    <button
-                      onClick={() =>
-                        draft(line + "　——" + author + "《" + work + "》")
-                      }
-                    >
-                      {t("摘入手稿")}
-                    </button>
-                    <button
-                      onClick={() => {
-                        if (!title) name("读《" + work + "》");
-                        show(2);
-                      }}
-                    >
-                      {t("仿作")}
-                    </button>
-                  </div>
-                </article>
-              ))}
-            {count < rows.length && (
-              <button onClick={() => more(count + 12)}>
-                {t("再展十二条")}
+              <button aria-pressed={full} onClick={() => toggleFull(true)}>
+                {t("藏海 · 唐宋诗词检索")}
               </button>
+              <button aria-pressed={!full} onClick={() => toggleFull(false)}>
+                {t("选读 · 笔法与典故")}
+              </button>
+            </div>
+            {!full && (
+              <>
+                <input
+                  aria-label={t("检索")}
+                  value={q}
+                  placeholder={t("篇名、朝代、作者、诗句或笔法")}
+                  onChange={(e) => find(e.target.value)}
+                />
+                <div className="ribbon">
+                  {[
+                    "",
+                    "全诗",
+                    "古文",
+                    "典故",
+                    "离别",
+                    "山水",
+                    "白描",
+                    "苏轼",
+                  ].map((x) => (
+                    <button
+                      key={x}
+                      onClick={() => find(x)}
+                      aria-pressed={x === q}
+                    >
+                      {t(x || "全部")}
+                    </button>
+                  ))}
+                </div>
+                <small>
+                  {t(
+                    rows.length +
+                      " 条 · 诗文据通行本选录，短评为本站导读，标签按作者归纳。",
+                  )}
+                </small>
+                {rows
+                  .slice(0, count)
+                  .map(([era, author, work, line, ...tail], n) => (
+                    <article key={n}>
+                      <small>
+                        {t(era)} ·{" "}
+                        <button onClick={() => explore(author)}>
+                          {t(author)}
+                        </button>{" "}
+                        {t("《" + work + "》")}
+                      </small>
+                      <p style={{ fontSize: "1.22rem" }}>{t(line)}</p>
+                      {tail.length > 2 && <p>{t(tail[0] + " · " + tail[1])}</p>}
+                      <small>{t(tail.slice(-2).join(" "))}</small>
+                      <div className="ribbon">
+                        <button
+                          onClick={() =>
+                            explore(author + " " + work.split("·")[0])
+                          }
+                        >
+                          {t("查原篇")}
+                        </button>
+                        <button
+                          onClick={() =>
+                            draft(line + "　——" + author + "《" + work + "》")
+                          }
+                        >
+                          {t("摘入手稿")}
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (!title) name("读《" + work + "》");
+                            show(2);
+                          }}
+                        >
+                          {t("仿作")}
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                {count < rows.length && (
+                  <button onClick={() => more(count + 12)}>
+                    {t("再展十二条")}
+                  </button>
+                )}
+              </>
             )}
           </>
+        )}
+        {full && (
+          <div hidden={tab !== 1}>
+            <Archive
+              key={seed + target}
+              seed={seed}
+              slug={target}
+              user={user}
+              draft={(s) => {
+                draft(s);
+                window.scrollTo(0, 0);
+              }}
+              visit={(n) => {
+                pick(n);
+                show(0);
+                window.scrollTo(0, 0);
+              }}
+              compose={(s) => {
+                if (!title) name("读《" + s + "》");
+                show(2);
+                window.scrollTo(0, 0);
+              }}
+            />
+          </div>
         )}
         {tab === 2 && (
           <>
@@ -262,7 +334,14 @@ export default function Studio({
               <button onClick={() => set(!vertical)}>
                 {t(vertical ? "改横排" : "看竖排")}
               </button>
-              <button onClick={() => find("典故")}>{t("查典故")}</button>
+              <button
+                onClick={() => {
+                  toggleFull(false);
+                  find("典故");
+                }}
+              >
+                {t("查典故")}
+              </button>
               <button
                 onClick={async () => {
                   try {

@@ -65,6 +65,12 @@ function fold(text) {
     })
     .replace(/[\s\p{P}]/gu, "");
 }
+const daily = [],
+  featured = new Set(
+    "王维 李白 杜甫 王昌龄 白居易 刘禹锡 杜牧 柳宗元 李商隐 苏轼 王安石 杨万里 陆游 范成大 朱熹 孟浩然 韦应物 欧阳修 梅尧臣 黄庭坚".split(
+      " ",
+    ),
+  );
 const seen = new Set(),
   authors = [],
   labels = ["唐诗", "宋诗", "宋词"],
@@ -111,12 +117,28 @@ for (const file of files) {
     const id = "tsc"[k] + n + "-" + j;
     keys.push([id, a, t, b]);
     pack.push([id, author, title, body]);
+    if (
+      k < 2 &&
+      featured.has(a) &&
+      t.length < 16 &&
+      /^(?:[一-鿿]{5}，[一-鿿]{5}。\n[一-鿿]{5}，[一-鿿]{5}。|[一-鿿]{7}，[一-鿿]{7}。\n[一-鿿]{7}，[一-鿿]{7}。)$/.test(
+        body,
+      )
+    )
+      daily.push([hash, id, cc(author), cc(title), cc(body)]);
     stats[k]++;
     if (pack.length === 2000) await flush();
   }
 }
 if (pack.length) await flush();
 if (keys.length < 100000 || authors.length < 3000) throw Error("书库不完整");
+const calendar = daily
+  .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+  .slice(0, 730)
+  .map((row) => row.slice(1));
+if (calendar.length < 365) throw Error("案头诗选不足");
+await writeFile(".canghai/daily.json", JSON.stringify(calendar));
+console.log("案头诗选", calendar.length);
 await save("index", {
   keys,
   authors,

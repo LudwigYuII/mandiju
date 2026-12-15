@@ -3,6 +3,7 @@ const nextConfig = {
   reactStrictMode: true,
   serverExternalPackages: ['fonteditor-core'],
   outputFileTracingIncludes: {
+    '/': ['./.canghai/daily.json'],
     '/api/canghai': ['./.canghai/*.gz'],
     '/journal/**/pdf': ['./node_modules/@fontsource/noto-serif-tc/files/*-400-normal.woff', './node_modules/@fontsource/noto-serif-sc/files/*-400-normal.woff'],
   },

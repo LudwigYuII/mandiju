@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs"
 import {Day} from "./fengya/Day";
 import {classics} from "./fengya/atlas";
 import "./fengya/fy.css";
@@ -18,7 +19,12 @@ export default async function Home(){
  const season=seasonalTheme();
  const draft=me&&(await db.execute({sql:"SELECT 1 FROM drafts WHERE user_id=? LIMIT 1",args:[me.uid]})).rows.length>0;
  const day=siteDateKey()
- const poem=classics[10+Math.floor(Date.parse(day)/86400000)%8]
+ const ordinal=Math.floor(Date.parse(day)/86400000)
+ let poem=classics[10+ordinal%8]
+ try{
+   const calendar:string[][]=JSON.parse(readFileSync(process.cwd()+"/.canghai/daily.json","utf8"))
+   if(calendar.length)poem=calendar[ordinal%calendar.length]
+ }catch{/* Local dev without the corpus uses the original daily selection. */}
  const personal=me?(await db.execute({sql:`SELECT
  EXISTS(SELECT 1 FROM letters WHERE recipient_id=? AND deliver_at<=?) mail,
  EXISTS(SELECT 1 FROM literary_members WHERE user_id=? AND status='invited') invitation,
@@ -51,7 +57,7 @@ export default async function Home(){
  {personal.game!=null&&<Link href={"/pastimes/hall#resume"+Number(personal.game)}><UiText text="回到未完的棋局与雅戏"/></Link>}
  </div></div>}
  <Day day={day} term={season.term} quote={poem}/>
- <div className="fy"><div className="ribbon">{[["万象谱","/fengya"],["文渊阁","/fengya?q=全诗"],["翰墨台","/fengya?tab=write"],["私人文集","/volumes"],["雅戏馆","/pastimes/hall"]].map(([label,url])=><Link key={url} href={url}><UiText text={label}/></Link>)}</div></div>
+ <div className="fy"><div className="ribbon">{[["万象谱","/fengya"],["文渊阁","/fengya?tab=read"],["翰墨台","/fengya?tab=write"],["私人文集","/volumes"],["雅戏馆","/pastimes/hall"]].map(([label,url])=><Link key={url} href={url}><UiText text={label}/></Link>)}</div></div>
  <div className="folio-links">{links.map(([title,caption,url])=><Link key={url} href={url}><h2><UiText text={title}/><span>↗</span></h2><p><UiText text={caption}/></p></Link>)}</div>
  <VersePaper line={line} source={source} signedIn={!!me}/>
  <div className="desk-paths">{[["共读一页","/reading"],["赴一场雅集","/gatherings"],["手谈一局","/go"],["循墨云游","/travel"]].map(([label,url])=><Link key={url} href={url}><UiText text={label}/></Link>)}</div>
