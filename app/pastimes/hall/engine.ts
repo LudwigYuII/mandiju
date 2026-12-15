@@ -1,0 +1,344 @@
+import {
+  range,
+  pick,
+  shuffle,
+  initial,
+  legal,
+  move,
+  start,
+  options,
+  roll,
+  check,
+} from "./board";
+import { poets, bank, grade } from "./canon";
+import { cases, ports } from "./stories";
+const halves = Array.from(
+  new Set(
+    bank.flatMap((a) => a[3].split(/[，。]/)).filter((x) => x.length >= 4),
+  ),
+);
+const dice = (a: number[]) => a.map((x) => "⚀⚁⚂⚃⚄⚅"[x - 1]).join("");
+export function fresh(id: number) {
+  const pack = shuffle(
+    range(6).flatMap((i) => range(6 - i).map((j) => [i + 1, i + j + 1])),
+  );
+  const index = pick(range(bank.length)),
+    text = bank[index][3];
+  return {
+    id,
+    turn: 0,
+    round: 0,
+    over: "",
+    log: "",
+    score: [0, 0],
+    grid: initial,
+    history: [initial],
+    race: start(id === 2),
+    distance: 155 + pick(range(101)),
+    hands: [pack.slice(0, 7), pack.slice(7, 14)],
+    ends: pack[14],
+    word: pick([..."月花山风春水"]),
+    used: [] as string[],
+    index,
+    letters: shuffle([
+      ...new Set([...text.replace(/，/g, ""), ...halves.slice(0, 3).join("")]),
+    ]),
+    deck: shuffle(range(bank.length))
+      .slice(0, 5)
+      .map((n) => ({
+        n,
+        names: shuffle([
+          bank[n][1],
+          ...shuffle(
+            poets.map((a) => a[0]).filter((v) => v !== bank[n][1]),
+          ).slice(0, 7),
+        ]),
+      })),
+    port: 0,
+    time: 10,
+    bag: [] as string[],
+    story: pick(range(cases.length)),
+    seen: [] as number[],
+    order: cases.map((c) => c.questions.map((q) => shuffle(q.slice(1)))),
+  };
+}
+export type Game = ReturnType<typeof fresh>;
+export function view(g: Game) {
+  const {
+    id,
+    turn,
+    round,
+    over,
+    log,
+    score,
+    grid,
+    race,
+    distance,
+    port,
+    bag,
+    time,
+  } = g;
+  let body = "",
+    buttons: string[] = [],
+    detail = "",
+    scene = -1;
+  if (id === 0) {
+    body = check(grid, turn ? -1 : 1) ? "将军" : "选棋后点落处";
+    buttons = legal(grid, turn ? -1 : 1).map((x) => x.i + "-" + x.j);
+  }
+  if (id === 1 || id === 2) {
+    const end = id === 1 ? 17 : 13;
+    body = (id === 1 ? "箸 " : "骰 ") + race.dice.join(" · ");
+    detail = race.men
+      .map(
+        (m, i) =>
+          (i ? "墨" : "朱") +
+          "　" +
+          m
+            .map((x) => (!x ? "营" : x === end ? "归" : i ? end - x : x))
+            .join(" "),
+      )
+      .join("\n");
+    const pos = (x: number) =>
+      !x ? "营" : x === end ? "归" : turn ? end - x : x;
+    buttons = options(race, id === 2).map(
+      (m) =>
+        pos(m.from) + " → " + pos(m.to) + " · " + m.d + (m.hit ? " 击" : ""),
+    );
+    if (!buttons.length) buttons = ["停一手"];
+  }
+  if (id === 3) body = "第 " + (Math.floor(round / 2) + 1) + " 投";
+  if (id === 4) {
+    body = "左 " + g.ends[0] + "　右 " + g.ends[1];
+    detail = "手牌 " + g.hands[turn].map(dice).join("　");
+    buttons = g.hands[turn].flatMap((a) =>
+      g.ends.flatMap((e, i) =>
+        a.includes(e) ? [(i ? "右 " : "左 ") + dice(a)] : [],
+      ),
+    );
+    if (!buttons.length) buttons = ["过牌"];
+  }
+  if (id === 5) {
+    body = "飞花令 · " + g.word;
+    buttons = halves.filter((x) => x.includes(g.word) && !g.used.includes(x));
+    detail = g.used.join(" / ");
+  }
+  if (id === 6) {
+    body = bank[g.index][3].replace(/[一-鿿]/g, (c) =>
+      g.used.includes(c) ? c : "□",
+    );
+    buttons = g.letters.filter((x) => !g.used.includes(x));
+    detail = "共余 " + (6 - g.score[0]) + " 次失误";
+  }
+  if (id === 7 && !over) {
+    const q = g.deck[round];
+    body = bank[q.n][3];
+    buttons = q.names;
+    detail = "第 " + (round + 1) + " / 5 题 · 挑选一位作者";
+  }
+  if (id === 8) {
+    scene = port;
+    const p = ports[port];
+    body = p[0] + " · 余 " + time + " 刻";
+    detail = p[1] + "\n行囊：" + (bag.join("、") || "空");
+    buttons = ports.map((a) => "往" + a[0]).filter((_, i) => i !== port);
+    if (
+      !bag.includes(p[4]) &&
+      (![3, 4, 5].includes(port) ||
+        (port === 3
+          ? bag.includes("青笺")
+          : port === 4
+            ? bag.includes("渔灯")
+            : bag.includes("半印") && bag.includes("残图")))
+    )
+      buttons.unshift(p[2]);
+  }
+  if (id === 9) {
+    const c = cases[g.story];
+    body = c.title;
+    detail = [c.intro, ...g.seen.map((i) => c.clues[i])].join("\n");
+    buttons = c.clues
+      .map((v, i) => (g.seen.includes(i) ? "" : "查阅 · " + v.split("｜")[0]))
+      .filter(Boolean);
+    if (g.seen.length >= 3 && !over) {
+      detail += "\n" + c.questions[round][0];
+      buttons.push(...g.order[g.story][round]);
+    }
+  }
+  return {
+    id,
+    turn,
+    round,
+    over,
+    log,
+    score,
+    body,
+    detail,
+    buttons: over ? [] : buttons,
+    grid: id === 0 ? grid : "",
+    distance,
+    scene,
+  };
+}
+export type Display = ReturnType<typeof view>;
+export function advance(state: Game, k: number, power = 0, angle = 0) {
+  const g = structuredClone(state),
+    { id, turn: t, round: r } = g,
+    b = view(g).buttons[k];
+  if (g.over || !Number.isInteger(k) || (!b && id !== 3)) throw Error("move");
+  const win = (n: number) => (n ? "墨胜" : "朱胜");
+  g.turn = 1 - t;
+  g.log = (t ? "墨" : "朱") + " · " + b;
+  if (id === 0) {
+    let [i, j] = b.split("-").map(Number);
+    g.grid = move(g.grid, i, j);
+    g.history.push(g.grid);
+    if (!legal(g.grid, t ? 1 : -1).length) g.over = win(t);
+    else if (
+      g.history.length > 200 ||
+      g.history.filter(
+        (v, i) => v === g.grid && i % 2 === (g.history.length - 1) % 2,
+      ).length >= 3
+    )
+      g.over = "和棋";
+  }
+  if (id === 1 || id === 2) {
+    const m = options(g.race, id === 2)[k];
+    if (m) {
+      g.race.men = m.men;
+      if (m.men[t].every((v) => v === (id === 1 ? 17 : 13))) g.over = win(t);
+    }
+    if (m?.rest.length) g.turn = t;
+    g.race.turn = g.turn;
+    g.race.dice = m?.rest.length ? m.rest : roll(id === 2);
+  }
+  if (id === 3) {
+    if (
+      !Number.isInteger(power) ||
+      power < 34 ||
+      power > 53 ||
+      !Number.isInteger(angle) ||
+      angle < 28 ||
+      angle > 58
+    )
+      throw Error("shot");
+    const theta = (angle * Math.PI) / 180,
+      vy = power * Math.sin(theta),
+      error =
+        (power * Math.cos(theta) * (vy + Math.sqrt(vy * vy + 160))) / 10 -
+        g.distance;
+    const pts = Math.abs(error) <= 4 ? 3 : Math.abs(error) <= 12 ? 1 : 0;
+    g.log =
+      (t ? "墨" : "朱") +
+      " · " +
+      (pts
+        ? "入壶 +" + pts
+        : (error > 0 ? "过远 " : "偏短 ") + Math.round(Math.abs(error)));
+    g.score[t] += pts;
+    g.round++;
+    if (t) g.distance = 155 + pick(range(101));
+    if (g.round === 10)
+      g.over =
+        g.score[0] === g.score[1]
+          ? "平局"
+          : win(Number(g.score[1] > g.score[0]));
+  }
+  if (id === 4 && b !== "过牌") {
+    let i = Number(b.startsWith("右")),
+      a = g.hands[t].find((x) => dice(x) === b.slice(2))!;
+    g.ends[i] = a[1 - a.indexOf(g.ends[i])];
+    g.hands[t] = g.hands[t].filter((x) => x !== a);
+    if (!g.hands[t].length) g.over = win(t);
+    else if (!g.hands.flat().some((x) => g.ends.some((n) => x.includes(n)))) {
+      let [l, h] = g.hands.map((x) => x.flat().reduce((a, b) => a + b, 0));
+      g.over = l === h ? "平局" : win(Number(h < l));
+    }
+  }
+  if (id === 5) {
+    g.used.push(b);
+    if (!view(g).buttons.length) g.over = win(t);
+  }
+  if (id === 6) {
+    g.used.push(b);
+    const a = bank[g.index];
+    if (!a[3].includes(b)) g.score[0]++;
+    if (!view(g).body.includes("□") || g.score[0] >= 6)
+      g.over =
+        (g.score[0] >= 6 ? "揭晓" : "解开了") +
+        " · " +
+        a[1] +
+        "《" +
+        a[2] +
+        "》" +
+        a[3];
+  }
+  if (id === 7) {
+    const row = bank[g.deck[r].n],
+      s = grade(row[1], b);
+    g.score[0] += s.points;
+    g.log =
+      row[3] +
+      "\n" +
+      row[1] +
+      "《" +
+      row[2] +
+      "》 · 猜 " +
+      b +
+      "　+" +
+      s.points +
+      "\n" +
+      [s.a, s.b]
+        .map((a) => a.slice(0, 4).join(" · "))
+        .join("\n") +
+      "\n" +
+      (b === row[1]
+        ? "作者命中，满分"
+        : "时代 +" +
+          s.period +
+          "　共通笔法 " +
+          s.style.join("、") +
+          " +" +
+          12 * s.style.length +
+          "　题材 " +
+          s.theme.join("、") +
+          " +" +
+          8 * s.theme.length);
+    g.round++;
+    if (g.round === 5) g.over = "全卷均分 " + g.score[0] / 5 + " / 100";
+  }
+  if (id === 8) {
+    const p = ports[g.port];
+    if (b === p[2]) {
+      g.bag.push(p[4]);
+      g.log = p[3];
+      if (g.port === 6)
+        g.over =
+          g.bag.includes("云台印") && g.bag.includes("石刻")
+            ? "全卷 · 灯照千峰"
+            : g.bag.includes("云台印")
+              ? "云台卷 · 半印成山"
+              : g.bag.includes("渔灯")
+                ? "渔灯卷 · 故人有信"
+                : "小卷 · 一苇归航";
+    } else {
+      g.port = ports.findIndex((a) => "往" + a[0] === b);
+      g.time--;
+      if (!g.time)
+        g.over = "暮色合拢，舟宿" + ports[g.port][0] + "。未及题卷。";
+    }
+  }
+  if (id === 9) {
+    const c = cases[g.story],
+      i = c.clues.findIndex((x) => "查阅 · " + x.split("｜")[0] === b);
+    if (i >= 0) g.seen.push(i);
+    else if (c.questions[r][1] === b) {
+      g.round++;
+      g.log = "推断成立 · " + b;
+      if (g.round === 2) g.over = c.end;
+    } else {
+      g.log = "证据不符 · " + b;
+      if (++g.score[0] >= 3) g.over = "三次误判 · " + c.end;
+    }
+  }
+  return g;
+}
