@@ -183,6 +183,17 @@ export default function WriteForm({
     document.addEventListener("keydown",close);
     return ()=>{document.removeEventListener("keydown",close);toggle.current?.focus()};
   },[quiet]);
+  const [citation,cite]=useState("")
+  useEffect(()=>{
+    const key=new URLSearchParams(location.search).get("poem")
+    if(!key||!/^[tsc]\d{1,6}-\d{1,5}$/.test(key))return
+    const controller=new AbortController()
+    fetch("/api/canghai?id="+key,{signal:controller.signal}).then(r=>r.json()).then(data=>{
+      const row=data.rows?.[0]
+      if(row?.[0]===key&&!controller.signal.aborted)cite(row[3].split("\n")[0]+"　——"+row[1]+"《"+row[2]+"》")
+    }).catch(()=>{})
+    return ()=>controller.abort()
+  },[])
   const [inspiration,suggest]=useState("")
   useEffect(()=>{suggest(sample(new URLSearchParams(location.search).get("motif")))},[])
   const [body, setBody] = useState(initialDraft?.body ?? "");
@@ -523,6 +534,7 @@ export default function WriteForm({
         const kind:PaperKind=`flower-${n===9||n===10?"rose":[0,3,4,5,8].includes(n)?"jade":"cream"}-${[3,6,9].includes(n)?"dots":n%2?"lines":"clear"}-frame`
         setPaper(kind)
       }}><UiText text="套用同色花笺"/></button><button type="button" className="btn-ghost" onClick={()=>{setBody(old=>old+(old?"\n":"")+inspiration);suggest("")}}><UiText text="附在文末"/></button></aside>}
+      {citation&&!isPostcard&&<aside className="card p-4"><p>{citation}</p><button type="button" className="btn-ghost" onClick={()=>{setBody(old=>old+(old?"\n":"")+citation);cite("")}}><UiText text="将原句附在文末"/></button><button type="button" onClick={()=>cite("")}><UiText text="不用此句"/></button></aside>}
       <form onSubmit={onSubmit} className="space-y-7">
         <UiInput type="hidden" name="genre" value={genre} />
         <UiInput

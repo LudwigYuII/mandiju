@@ -46,7 +46,13 @@ export function Day({
         </small>
         <h2>{t("今日一诗")}</h2>
         <p style={{ fontSize: "1.22rem" }}>{t(quote[3])}</p>
-        <a href={"/fengya?q=" + encodeURIComponent(quote[2])}>
+        <a
+          href={
+            /^[ts]\d+-\d+$/.test(quote[0])
+              ? "/fengya?poem=" + quote[0]
+              : "/fengya?q=" + encodeURIComponent(quote[2])
+          }
+        >
           {t(quote[1] + "《" + quote[2] + "》")} ↗
         </a>
         <p>{t(a[5])}</p>

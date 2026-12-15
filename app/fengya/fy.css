@@ -158,3 +158,10 @@
     overflow: visible;
   }
 }
+.archive55{scroll-margin-top:9rem}
+.archive55 .seek55{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:center}
+.archive55 article p{font-size:1.12rem;line-height:2.1;letter-spacing:.03em}
+.archive55 button{text-align:left;overflow-wrap:anywhere}
+.archive55 button:disabled{opacity:.45;cursor:default}
+.archive55 .bio55{padding:.75rem;background:var(--paper2);margin:.5rem 0}
+.archive55 details[open]>summary{color:var(--vermilion)}
