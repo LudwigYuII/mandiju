@@ -176,6 +176,7 @@ function Panel({
           )}
         </p>
       )}
+      {v.id===11&&<><ol className="su-route"> {["眉山","汴京","杭州","乌台","黄州","惠州","儋州"].map((x,i)=><li key={x} aria-current={i===v.round?"step":undefined}>{t(x)}</li>)}</ol>{v.over&&<a href="/fengya?q=苏轼">{t("再读东坡 · 文渊阁")} →</a>}</>}
       {v.id === 10 && <GoBoard v={v} active={active} send={send} />}
       {v.id === 3 && <p>{t("朱 " + v.score[0] + " · 墨 " + v.score[1])}</p>}
       {!v.over && <blockquote>{t(v.body)}</blockquote>}
@@ -272,6 +273,7 @@ function explain(id: number, classic: boolean) {
     return "同一壶距、同一风力，各投五次。两人都投完这一轮再公布结果。";
   if (id === 5 && !classic)
     return "同答十题，各自选下句。交齐才揭晓，每题一分。";
+  if(id===11)return "两人都能选信物和答题，共写一册东坡行记。"
   if (id === 7) return "同猜五位作者，交齐后各自评分，比较五题总分。";
   if (id === 5) return "两人随时选句，共同接完本卷。";
   return id === 6
@@ -525,3 +527,4 @@ export function Online({ id }: { id: number }) {
     </>
   );
 }
+

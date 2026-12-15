@@ -41,7 +41,7 @@ export async function room(
   )
     return null;
   if (op === "create") {
-    if (index < 0 || index > 10) return null;
+    if (index < 0 || index > 11) return null;
     code = randomBytes(9).toString("hex");
     await db.execute({
       sql: "DELETE FROM pastime_posts WHERE kind='hall37' AND hidden=1 AND created<?",
@@ -145,7 +145,7 @@ export async function room(
 export async function recentRooms(id: number) {
   await waitDb();
   const user = await getSession();
-  if (!user || !Number.isInteger(id) || id < 0 || id > 10) return [];
+  if (!user || !Number.isInteger(id) || id < 0 || id > 11) return [];
   const uid = user.uid;
   const result = await db.execute({
     sql: `SELECT p.id,p.created,p.parent,p.owner,
@@ -174,3 +174,4 @@ ORDER BY p.created DESC LIMIT 8`,
             : "等对方落手",
   }));
 }
+

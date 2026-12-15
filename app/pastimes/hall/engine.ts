@@ -1,3 +1,4 @@
+import { stops } from "./su";
 import { areaScore, placeStone, emptyBoard } from "../../../lib/go-rules";
 import { makeFlowers, riddles, winds, flight } from "./challenge";
 import {
@@ -69,6 +70,7 @@ export function fresh(id: number, chosen = -1) {
           ).slice(0, 7),
         ]),
       })),
+    itinerary: id===11 ? stops.map(()=>[shuffle(range(3)),shuffle(range(3))]):[],
     port: 0,
     time: 13,
     riverEdition: 2,
@@ -190,6 +192,13 @@ export function view(g: Game) {
     buttons = q.names;
     detail = "第 " + (round + 1) + " / 5 题 · 挑选一位作者";
   }
+  if(id===11){
+    const stop=stops[Math.min(round,stops.length-1)]
+    const n=g.port===1?2:8
+    body=over?"":(round+1)+" / "+stops.length+" · "+stop[0]
+    detail=(over?"旅札已成":g.port?stop[n+1]:stop[1])+"\n随身 · "+(bag.join("、")||"尚无信物")
+    if(!over)buttons=g.port?g.itinerary[round][g.port-1].map(i=>stop[n+2+i]):["取"+stop[2],"取"+stop[8]]
+  }
   if (id === 8) {
     scene = port;
     const p = ports[port];
@@ -249,7 +258,7 @@ export function view(g: Game) {
                 : "",
           }
         : null,
-    review: id === 7 ? (g.review ?? []) : [],
+    review: id === 7 || id===11 ? (g.review ?? []) : [],
     expanded: id === 8 && g.riverEdition === 2,
     events: id === 8 ? (g.events ?? []) : [],
     route: id === 8 ? (g.route ?? [port]) : [],
@@ -484,6 +493,17 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
         g.over = "暮色合拢，舟宿" + ports[g.port][0] + "。未及题卷。";
     }
   }
+  if(id===11){
+    const stop=stops[r]
+    if(!g.port){g.port=k+1;g.log="选定 · "+b.slice(1)}
+    else{
+      const n=g.port===1?2:8,ok=b===stop[n+2]
+      if(ok){g.bag.push(stop[n]);g.score[g.port-1]++}
+      g.log=stop[0]+" · "+(ok?"收入"+stop[n]:"正解是"+stop[n+2])+"。"+stop[n+5]
+      g.review.push(g.log);g.port=0;g.round++
+      if(g.round===stops.length)g.over=(g.bag.length<3?"留白待续":g.score[0]>g.score[1]?"寄子由书":"东坡行藏录")+" · 收得 "+g.bag.length+" 件信物"
+    }
+  }
   if (id === 9) {
     const c = cases[g.story],
       i = c.clues.findIndex((x) => "查阅 · " + x.split("｜")[0] === b);
@@ -499,3 +519,4 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
   }
   return g;
 }
+

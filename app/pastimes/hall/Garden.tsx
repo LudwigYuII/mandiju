@@ -35,7 +35,7 @@ export function Garden({
         {spot ? (
           <>
             <p>{t(spot[1])}</p>
-            {[spot[4], spot[5]].map((n) => (
+            {[spot[4], spot[5], ...(at===0?[10]:at===2?[11]:[])].map((n) => (
               <button key={n} onClick={() => open(n)}>
                 {t(games[n][0])} ↘
               </button>
@@ -150,3 +150,4 @@ export function useSound() {
     },
   };
 }
+

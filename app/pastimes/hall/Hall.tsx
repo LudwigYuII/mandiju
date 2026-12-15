@@ -85,6 +85,7 @@ const games = [
     "对方一片棋上下左右都被围住，就会被提走。不能自杀或重复先前棋形。单机与一起玩时，你方执黑，电脑执白。",
     "快棋按盘面数子，请先吃净死子。双方连续停一手或满 240 手结算。电脑会跟随停手。需双方核对死子时请用原围棋入口。",
   ],
+["故人游","苏轼行迹","每站挑一件信物，答对就能带走。","从眉山到儋州共七站。每站两条支线，选物后回答一道题。故事为文学演绎，路线只选取部分行迹。","收满三件后，左路多得寄子由书，右路多或相同得东坡行藏录。轮流玩时一人选物，一人答题。一起玩时谁都能推进。"],
 ];
 export default function Hall() {
   const t = useT(),
@@ -95,8 +96,9 @@ export default function Hall() {
     [round, reset] = useState(0);
   const sound = useSound();
   useEffect(() => {
-    if (window.location.hash === "#go") {
-      enter(10);
+    const target=["#flowers","#puzzle","#ink","#river","#case","#go","#su"].indexOf(window.location.hash)
+    if (target>=0) {
+      enter(target+5);
       window.history.replaceState(
         window.history.state,
         "",
@@ -170,7 +172,7 @@ export default function Hall() {
           {games.map(([name, subtitle], i) => (
             <button key={name} aria-pressed={id === i} onClick={() => enter(i)}>
               {t(name)}
-              <small>{t(subtitle)}</small>
+              <small>{t(games[i][2])}</small>
             </button>
           ))}
         </nav>
@@ -244,3 +246,4 @@ export default function Hall() {
     </section>
   );
 }
+
