@@ -30,6 +30,7 @@ export function fresh(id: number, chosen = -1) {
     round: 0,
     over: "",
     log: "",
+    previous: null as null | { power: number; angle: number; distance: number },
     score: [0, 0],
     grid: initial,
     history: [initial],
@@ -164,12 +165,11 @@ export function view(g: Game) {
     const c = cases[g.story];
     body =
       c.title + " · 已查 " + g.seen.length + "/5 · 误判 " + score[0] + "/3";
-    detail = [c.intro, ...g.seen.map((i) => c.clues[i])].join("\n");
+    detail = c.intro;
     buttons = c.clues
       .map((v, i) => (g.seen.includes(i) ? "" : "查阅 · " + v.split("｜")[0]))
       .filter(Boolean);
     if (g.seen.length >= 3 && !over) {
-      detail += "\n" + c.questions[round][0];
       buttons.push(...g.order[g.story][round]);
     }
   }
@@ -182,6 +182,18 @@ export function view(g: Game) {
     score,
     body,
     detail,
+    previous: g.previous ?? null,
+    dossier:
+      id === 9
+        ? {
+            story: g.story,
+            seen: g.seen,
+            question:
+              !over && g.seen.length >= 3
+                ? cases[g.story].questions[round][0]
+                : "",
+          }
+        : null,
     review: id === 7 ? (g.review ?? []) : [],
     route: id === 8 ? (g.route ?? [port]) : [],
     bag: id === 8 ? bag : [],
@@ -233,6 +245,7 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
       angle > 58
     )
       throw Error("shot");
+    g.previous = { power, angle, distance: g.distance };
     const theta = (angle * Math.PI) / 180,
       vy = power * Math.sin(theta),
       error =

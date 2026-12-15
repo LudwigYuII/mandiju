@@ -1,3 +1,4 @@
+import { BoardArt } from "./BoardArt";
 import { useState, useEffect, useMemo } from "react";
 import {
   initial,
@@ -72,6 +73,7 @@ export function Chess() {
         )}
       </p>
       <div className="xq">
+        <BoardArt />
         {b.split("").map((p, i) => (
           <button
             key={i}

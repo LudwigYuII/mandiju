@@ -1,15 +1,20 @@
+import { Court } from "./Court";
 import { useState, useEffect } from "react";
 import { pick, range } from "./board";
 import { useT } from "./words";
 import { Bronze } from "./Landscape";
 export function Pot({
   target,
+  previous,
   send,
 }: {
   target?: number;
+  previous?: null | { power: number; angle: number; distance: number };
   send?: (p: number, a: number) => void;
 }) {
   const t = useT(),
+    [trace, remember] = useState(previous ?? null),
+    [visible, toggle] = useState(true),
     [local, set] = useState(() => pick(range(101)) + 155),
     [angle, tilt] = useState(48),
     [power, push] = useState(47),
@@ -41,6 +46,7 @@ export function Pot({
         send(power, angle);
         return;
       }
+      remember({ power, angle, distance });
       save([...shots, score]);
       say(
         score
@@ -63,18 +69,11 @@ export function Pot({
         aria-hidden="true"
         style={{ width: "100%", background: "#a7b4a122" }}
       >
-        <circle cx="260" cy="43" r="26" fill="#c2664d" opacity=".65" />
-        <path
-          d="M0 130 Q50 90 75 112 T153 97 T240 125 T340 95 V210H0"
-          fill="#718e81"
-          opacity=".24"
-        />
-        <path
-          d="M0 150 Q100 90 150 140 T340 120 V210H0"
-          fill="#536c60"
-          opacity=".32"
-        />
-        <path d="M0 193H340" stroke="currentColor" />
+        <Court />
+        {trace && visible && !air && <Trail {...trace} />}
+        {air && (
+          <Trail angle={angle} power={power} distance={distance} progress={f} />
+        )}
         <g transform={"translate(" + (distance + 25) + " 157)"} fill="#86563c">
           <Bronze />{" "}
         </g>
@@ -107,6 +106,24 @@ export function Pot({
                 msg,
         )}
       </p>
+      {trace && (
+        <label>
+          <input
+            type="checkbox"
+            style={{ display: "inline", width: "auto", marginRight: 8 }}
+            checked={visible}
+            onChange={(e) => toggle(e.target.checked)}
+          />
+          {t(
+            "前一投 · " +
+              trace.angle +
+              "° / 力度 " +
+              trace.power +
+              " / 壶距 " +
+              trace.distance,
+          )}
+        </label>
+      )}
       {shots.length < 5 && (
         <>
           <label>
@@ -145,5 +162,46 @@ export function Pot({
         </>
       )}
     </>
+  );
+}
+
+function Trail({
+  angle,
+  power,
+  distance,
+  progress = 1,
+}: {
+  angle: number;
+  power: number;
+  distance: number;
+  progress?: number;
+}) {
+  const rad = (angle * Math.PI) / 180,
+    vy = power * Math.sin(rad),
+    duration = (progress * (vy + Math.sqrt(vy * vy + 160))) / 10,
+    dx = power * Math.cos(rad) * duration;
+  return (
+    <g fill="none" stroke="#88432a">
+      <path
+        d={
+          "M25 149 q" +
+          dx / 2 +
+          " " +
+          (-vy * duration) / 2 +
+          " " +
+          dx +
+          " " +
+          (-vy * duration + 5 * duration * duration)
+        }
+        strokeWidth="1.4"
+        strokeDasharray="2 3"
+      />
+      {progress === 1 && (
+        <>
+          <circle cx={25 + dx} cy="157" r="3" fill="#f7db95" />
+          <path d={"M" + (25 + distance) + " 167v8"} strokeWidth="2" />
+        </>
+      )}
+    </g>
   );
 }
