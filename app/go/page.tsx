@@ -25,8 +25,10 @@ export default async function GoLobby() {
     <h1 className="text-3xl"><UiText text="围棋"/></h1>
     <p><UiText text="邀请有过通信的笔友下一局九路围棋。"/></p>
     <GoInvite/>
+    <Link className="btn-ghost" href="/pastimes/hall#go">九路快棋 · 单机 / 轮流玩 / 一起玩 →</Link>
     <ul className="space-y-3">{rows.map(row=><li key={String(row.id)}>
       <Link className="underline underline-offset-4" href={'/go/'+row.id}>{String(row.peer)} · <UiText text={status[String(row.state)]}/></Link>
     </li>)}</ul>
   </div>;
 }
+

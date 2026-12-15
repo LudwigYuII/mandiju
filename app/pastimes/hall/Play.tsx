@@ -1,3 +1,4 @@
+import { teamMove } from "./together";
 import { BoardArt } from "./BoardArt";
 import { Evidence } from "./Evidence";
 import { useState, useEffect, useRef } from "react";
@@ -42,7 +43,51 @@ function Board({
     </div>
   );
 }
+function GoBoard({
+  v,
+  active,
+  send,
+}: {
+  v: Display;
+  active: boolean;
+  send: Send;
+}) {
+  const t = useT();
+  return (
+    <>
+      <div className="stones">
+        {v.grid.split("").map((stone, i) => {
+          const k = v.buttons.indexOf(String(i));
+          return (
+            <button
+              key={i}
+              disabled={!active || k < 0}
+              aria-label={
+                String.fromCharCode(65 + (i % 9)) +
+                (9 - Math.floor(i / 9)) +
+                t(["空", "黑", "白"][Number(stone)])
+              }
+              onClick={() => send(k)}
+            >
+              {stone !== "0" ? (
+                <i className={stone === "1" ? "blackStone" : "whiteStone"} />
+              ) : [20, 24, 40, 56, 60].includes(i) ? (
+                <small />
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+      {!v.over && (
+        <button disabled={!active} onClick={() => send(v.buttons.length - 1)}>
+          {t("停一手")}
+        </button>
+      )}
+    </>
+  );
+}
 function Panel({
+  paired = false,
   solo = false,
   v,
   send,
@@ -51,6 +96,7 @@ function Panel({
   v: Display;
   send: Send;
   active?: boolean;
+  paired?: boolean;
   solo?: boolean;
 }) {
   const t = useT();
@@ -95,7 +141,20 @@ function Panel({
       {v.scene >= 0 && <Scroll place={v.scene} />}
       {v.log && (
         <div className="receipt" role="status">
-          {t(solo && v.id === 5 ? v.log.slice(1) : v.log)}
+          {paired && v.id === 7 ? (
+            <details>
+              <summary>
+                {t(
+                  "上一题 · " +
+                    v.log.split("\n")[1].split(" · ")[0] +
+                    " · 看两人得分",
+                )}
+              </summary>
+              {t(v.log)}
+            </details>
+          ) : (
+            t(solo && v.id === 5 ? v.log.slice(1) : v.log)
+          )}
         </div>
       )}
       {v.review.length > 1 && (
@@ -108,7 +167,16 @@ function Panel({
           ))}
         </details>
       )}
-      {v.id === 7 && <p>{t("卷分 " + v.score[0] + " / 500")}</p>}
+      {v.id === 7 && (
+        <p>
+          {t(
+            paired
+              ? "朱 " + v.score[0] + " · 墨 " + v.score[1] + " / 500"
+              : "卷分 " + v.score[0] + " / 500",
+          )}
+        </p>
+      )}
+      {v.id === 10 && <GoBoard v={v} active={active} send={send} />}
       {v.id === 3 && <p>{t("朱 " + v.score[0] + " · 墨 " + v.score[1])}</p>}
       {!v.over && <blockquote>{t(v.body)}</blockquote>}
       {v.detail && <p style={{ whiteSpace: "pre-line" }}>{t(v.detail)}</p>}
@@ -148,7 +216,7 @@ function Panel({
               : v.over,
           )}
         </h2>
-      ) : v.id === 9 || v.id === 8 ? null : v.id === 0 ? (
+      ) : v.id === 9 || v.id === 8 || v.id === 10 ? null : v.id === 0 ? (
         <Board key={v.grid} v={v} send={send} active={active} />
       ) : v.id === 3 ? (
         active ? (
@@ -187,9 +255,30 @@ export function Solo({ id }: { id: number }) {
           }}
         />
       )}
-      <Panel solo v={view(g)} send={(i) => set(advance(g, i))} />
+      <Panel
+        solo
+        v={view(g)}
+        send={(i) => set(id === 10 ? teamMove(g, i) : advance(g, i))}
+      />
     </>
   );
+}
+function explain(id: number, classic: boolean) {
+  if ([0, 1, 2, 4, 10].includes(id))
+    return id === 10
+      ? "两人共同执黑，对战白方电脑。谁都能落子。"
+      : "两人同执朱方对电脑，谁都能走。若同时操作，先落的一步生效。";
+  if (id === 3)
+    return "同一壶距、同一风力，各投五次。两人都投完这一轮再公布结果。";
+  if (id === 5 && !classic)
+    return "同答十题，各自选下句。交齐才揭晓，每题一分。";
+  if (id === 7) return "同猜五位作者，交齐后各自评分，比较五题总分。";
+  if (id === 5) return "两人随时选句，共同接完本卷。";
+  return id === 6
+    ? "都能猜字，共用六次失误机会。"
+    : id === 8
+      ? "同乘一舟，两人都能探访和行舟。"
+      : "共同查案，两人都能查阅证物和推断。";
 }
 export function Online({ id }: { id: number }) {
   const t = useT(),
@@ -198,6 +287,8 @@ export function Online({ id }: { id: number }) {
     [msg, say] = useState(""),
     [busy, lock] = useState(false),
     pending = useRef(false);
+  const [together, mode] = useState(false),
+    reading = useRef(false);
   const [selected, choose] = useState(-1),
     [recent, list] = useState<Awaited<ReturnType<typeof recentRooms>>>([]);
   useEffect(() => {
@@ -220,9 +311,13 @@ export function Online({ id }: { id: number }) {
     a = 0,
     resume?: string,
   ) {
-    if (pending.current) return;
-    pending.current = true;
-    if (op !== "read") lock(true);
+    const poll = op === "read" && !resume;
+    if (pending.current || (poll && reading.current)) return;
+    if (poll) reading.current = true;
+    else {
+      pending.current = true;
+      lock(true);
+    }
     try {
       const next = await room(
         op,
@@ -232,6 +327,7 @@ export function Online({ id }: { id: number }) {
         p,
         a,
         selected,
+        together,
       );
       if (!next) {
         say("请核对房间码、席位与有效期，或稍后重试。");
@@ -241,20 +337,41 @@ export function Online({ id }: { id: number }) {
         say("请切换至对应的游戏再加入。");
         return;
       }
-      set(next);
-      say("");
+      set((old) =>
+        old && old.code === next.code && old.rev > next.rev ? old : next,
+      );
+      if (!poll)
+        say(
+          next.conflict
+            ? "同伴已更新局面，本次操作未执行。请按新局面重选。"
+            : "",
+        );
+      else if (!pending.current)
+        say((old) => (old.startsWith("连接中断") ? "" : old));
     } catch {
       say("连接中断，请稍后重试。");
     } finally {
-      pending.current = false;
-      lock(false);
+      if (poll) reading.current = false;
+      else {
+        pending.current = false;
+        lock(false);
+      }
     }
   }
   useEffect(() => {
-    if (!s || s.game.over || (s.ready && s.seat === s.game.turn)) return;
-    const timer = setInterval(() => {
-      if (!document.hidden) void run("read");
-    }, 4000);
+    if (
+      !s ||
+      s.game.over ||
+      (s.active && (s.mode === "turn" || s.mode === "pair"))
+    )
+      return;
+    const timer = setInterval(
+      () => {
+        if (!document.hidden && !document.getElementById("play-seat")?.hidden)
+          void run("read");
+      },
+      s.mode === "turn" ? 4000 : 2200,
+    );
     return () => clearInterval(timer);
   }, [s]);
   return (
@@ -264,30 +381,24 @@ export function Online({ id }: { id: number }) {
         <>
           <p>
             {t(
-              "同一游戏内，房主把房间码私下给一位朋友。先加入者落座。双方轮流操作，24 小时内凭码可回桌。",
+              "开席后，把房间码私下给一位朋友。房间保留 24 小时。加入已有房间时，沿用房主的选择。",
             )}
           </p>
-          {!!recent.length && (
-            <div className="resume">
-              <strong>{t("最近八席 · 点击回桌")}</strong>
-              {recent.map((r) => (
-                <button
-                  disabled={busy}
-                  key={r.code}
-                  onClick={() => run("read", -1, 0, 0, r.code)}
-                >
-                  {t(
-                    r.status +
-                      " · 尾号 " +
-                      r.code.slice(-5) +
-                      " · 余 " +
-                      Math.max(1, Math.ceil((r.expires - Date.now()) / 60000)) +
-                      " 分钟",
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="tandem choices">
+            <button aria-pressed={!together} onClick={() => mode(false)}>
+              {t("轮流玩")}
+            </button>
+            <button aria-pressed={together} onClick={() => mode(true)}>
+              {t("一起玩")}
+            </button>
+          </div>
+          <p className="goal">
+            {t(
+              together
+                ? explain(id, selected === 1)
+                : "按游戏顺序轮流操作。轮到你时，按钮会亮起。",
+            )}
+          </p>
           {(id === 5 || id === 6) && (
             <label>
               {t("开房玩法")}
@@ -323,6 +434,27 @@ export function Online({ id }: { id: number }) {
             />
             <button disabled={busy}>{t("入席 / 回桌")}</button>
           </form>
+          {!!recent.length && (
+            <div className="resume">
+              <strong>{t("最近八席 · 点击回桌")}</strong>
+              {recent.map((r) => (
+                <button
+                  disabled={busy}
+                  key={r.code}
+                  onClick={() => run("read", -1, 0, 0, r.code)}
+                >
+                  {t(
+                    r.status +
+                      " · 尾号 " +
+                      r.code.slice(-5) +
+                      " · 余 " +
+                      Math.max(1, Math.ceil((r.expires - Date.now()) / 60000)) +
+                      " 分钟",
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
         </>
       ) : (
         <>
@@ -336,21 +468,41 @@ export function Online({ id }: { id: number }) {
           >
             {t("复制")} · {s.code}
           </button>
-          <p>
+          <p className="seat-state" role="status">
             {t(
-              "你执" +
-                (s.seat ? "墨" : "朱") +
-                "　" +
+              (s.mode === "turn" ? "轮流玩" : "一起玩") +
+                " · " +
+                (s.mode === "team"
+                  ? id === 10
+                    ? "共执黑方"
+                    : "共执朱方"
+                  : id === 10
+                    ? s.seat
+                      ? "白方"
+                      : "黑方"
+                    : s.seat
+                      ? "墨方"
+                      : "朱方") +
+                " · " +
                 (!s.ready
                   ? "待客入席"
                   : s.game.over
                     ? "终局"
-                    : s.game.turn === s.seat
-                      ? "轮到你"
-                      : "等对方落手"),
+                    : s.waiting
+                      ? "已提交，等对方交齐"
+                      : s.mode === "turn"
+                        ? s.active
+                          ? "轮到你"
+                          : "等对方落手"
+                        : s.mode === "pair"
+                          ? "请独立提交"
+                          : "两人均可操作"),
             )}
           </p>
-          {(id === 5 || id === 6) && !s.game.challenge && (
+          {s.mode !== "turn" && (
+            <small>{t(explain(id, !s.game.challenge))}</small>
+          )}
+          {(id === 5 || id === 6) && s.mode === "turn" && !s.game.challenge && (
             <p>
               {t(
                 id === 5
@@ -361,9 +513,10 @@ export function Online({ id }: { id: number }) {
           )}
           {s.ready && (
             <Panel
-              key={id === 9 ? s.code : s.rev}
+              key={id === 9 || id === 3 ? s.code + "-" + s.game.round : s.rev}
+              paired={s.mode === "pair"}
               v={s.game}
-              active={!busy && s.game.turn === s.seat}
+              active={!busy && s.active}
               send={(k, p, a) => run("play", k, p, a)}
             />
           )}

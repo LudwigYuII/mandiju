@@ -695,3 +695,68 @@
     margin: 0.3rem 0;
   }
 }
+.playhall .tandem button {
+  flex: 1;
+}
+.playhall .seat-state {
+  border-left: 3px solid #688270;
+  background: var(--wash);
+  padding: 0.55rem 0.8rem;
+}
+.playhall .stones {
+  width: 98%;
+  max-width: 27rem;
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(9, 1fr);
+  margin: 0.8rem auto;
+  background: linear-gradient(110deg, #d9a564, #efcd8b, #dcb377);
+  box-shadow: 0 2px 4px #4c291540;
+}
+.playhall .stones:before {
+  content: "";
+  position: absolute;
+  inset: 5.55556%;
+  border-right: 1px solid #553e21;
+  border-bottom: 1px solid #553e21;
+  background:
+    linear-gradient(#553e21 1px, transparent 1px),
+    linear-gradient(to right, #553e21 1px, transparent 1px);
+  background-size: 12.5% 12.5%;
+}
+.playhall .stones button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  opacity: 1;
+}
+.playhall .stones small {
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #553e21;
+}
+.playhall .stones i {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  box-shadow: 1px 2px 3px #42280788;
+}
+.playhall .blackStone {
+  background: radial-gradient(circle at 35% 25%, #555, #121212 52%, #000);
+}
+.playhall .whiteStone {
+  background: radial-gradient(circle at 35% 25%, white, #f6f3ec 50%, #bdb4a0);
+}
+.playhall nav button:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+  justify-content: center;
+  gap: 0.6rem;
+}
