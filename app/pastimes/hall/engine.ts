@@ -18,7 +18,7 @@ const halves = Array.from(
   ),
 );
 const dice = (a: number[]) => a.map((x) => "⚀⚁⚂⚃⚄⚅"[x - 1]).join("");
-export function fresh(id: number) {
+export function fresh(id: number, chosen = -1) {
   const pack = shuffle(
     range(6).flatMap((i) => range(6 - i).map((j) => [i + 1, i + j + 1])),
   );
@@ -57,7 +57,12 @@ export function fresh(id: number) {
     port: 0,
     time: 10,
     bag: [] as string[],
-    story: pick(range(cases.length)),
+    story:
+      Number.isInteger(chosen) && chosen >= 0 && chosen < cases.length
+        ? chosen
+        : pick(range(cases.length)),
+    review: [] as string[],
+    route: [0],
     seen: [] as number[],
     order: cases.map((c) => c.questions.map((q) => shuffle(q.slice(1)))),
   };
@@ -141,7 +146,9 @@ export function view(g: Game) {
     const p = ports[port];
     body = p[0] + " · 余 " + time + " 刻";
     detail = p[1] + "\n行囊：" + (bag.join("、") || "空");
-    buttons = ports.map((a) => "往" + a[0]).filter((_, i) => i !== port);
+    buttons = !time
+      ? []
+      : ports.map((a) => "往" + a[0]).filter((_, i) => i !== port);
     if (
       !bag.includes(p[4]) &&
       (![3, 4, 5].includes(port) ||
@@ -155,7 +162,8 @@ export function view(g: Game) {
   }
   if (id === 9) {
     const c = cases[g.story];
-    body = c.title;
+    body =
+      c.title + " · 已查 " + g.seen.length + "/5 · 误判 " + score[0] + "/3";
     detail = [c.intro, ...g.seen.map((i) => c.clues[i])].join("\n");
     buttons = c.clues
       .map((v, i) => (g.seen.includes(i) ? "" : "查阅 · " + v.split("｜")[0]))
@@ -174,6 +182,9 @@ export function view(g: Game) {
     score,
     body,
     detail,
+    review: id === 7 ? (g.review ?? []) : [],
+    route: id === 8 ? (g.route ?? [port]) : [],
+    bag: id === 8 ? bag : [],
     buttons: over ? [] : buttons,
     grid: id === 0 ? grid : "",
     distance,
@@ -287,7 +298,7 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
       "　+" +
       s.points +
       "\n" +
-      [s.a, s.b]
+      (b === row[1] ? [s.a] : [s.a, s.b])
         .map((a) => a.slice(0, 4).join(" · "))
         .join("\n") +
       "\n" +
@@ -304,6 +315,7 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
           " +" +
           8 * s.theme.length);
     g.round++;
+    (g.review ??= []).push(g.log);
     if (g.round === 5) g.over = "全卷均分 " + g.score[0] / 5 + " / 100";
   }
   if (id === 8) {
@@ -321,9 +333,11 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
                 ? "渔灯卷 · 故人有信"
                 : "小卷 · 一苇归航";
     } else {
+      g.route ??= [g.port];
       g.port = ports.findIndex((a) => "往" + a[0] === b);
+      g.route.push(g.port);
       g.time--;
-      if (!g.time)
+      if (!g.time && g.port !== 6)
         g.over = "暮色合拢，舟宿" + ports[g.port][0] + "。未及题卷。";
     }
   }

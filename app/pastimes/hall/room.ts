@@ -19,6 +19,7 @@ export async function room(
   version = -1,
   power = 0,
   angle = 0,
+  chosen = -1,
 ): Promise<Snapshot | null> {
   await waitDb();
   const me = await getSession();
@@ -42,7 +43,7 @@ export async function room(
     });
     await db.execute({
       sql: "INSERT INTO pastime_posts(id,kind,owner,body,created,hidden) VALUES(?,'hall37',?,?,?,1)",
-      args: ["hall:" + code, uid, JSON.stringify(fresh(index)), now],
+      args: ["hall:" + code, uid, JSON.stringify(fresh(index, chosen)), now],
     });
   }
   if (!/^[a-f0-9]{18}$/.test(code)) return null;
@@ -98,4 +99,36 @@ export async function room(
     if (game.id === 4) game.detail = "";
   }
   return { code, seat, ready, rev, game };
+}
+
+// Never enumerate other people's open invitations. Re-check membership on read and play.
+export async function recentRooms(id: number) {
+  await waitDb();
+  const user = await getSession();
+  if (!user || !Number.isInteger(id) || id < 0 || id > 9) return [];
+  const uid = user.uid;
+  const result = await db.execute({
+    sql: `SELECT p.id,p.created,p.parent,p.owner,
+json_extract(p.body,'$.turn') AS turn, json_extract(p.body,'$.over') AS result
+FROM pastime_posts p
+WHERE p.kind='hall37' AND p.hidden=1 AND p.created>?
+AND (p.owner=? OR p.parent=?) AND json_extract(p.body,'$.id')=?
+AND NOT EXISTS(SELECT 1 FROM user_blocks x WHERE
+(x.blocker_id=p.owner AND x.blocked_id=p.parent) OR
+(x.blocker_id=p.parent AND x.blocked_id=p.owner))
+AND NOT EXISTS(SELECT 1 FROM public_users u WHERE u.id IN (p.owner,p.parent) AND u.banned<>0)
+ORDER BY p.created DESC LIMIT 8`,
+    args: [Date.now() - 86400000, uid, uid, id],
+  });
+  return result.rows.map((r) => ({
+    code: String(r.id).slice(5),
+    expires: Number(r.created) + 86400000,
+    status: r.result
+      ? "已结束"
+      : !r.parent
+        ? "待客入席"
+        : Number(r.turn) === Number(r.owner !== uid)
+          ? "轮到你"
+          : "等对方落手",
+  }));
 }

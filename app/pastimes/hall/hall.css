@@ -208,3 +208,46 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.playhall .river {
+  position: relative;
+  height: 11rem;
+  background: var(--wash);
+  border: 1px solid var(--edge);
+  margin-top: 1rem;
+}
+.playhall .river svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.playhall .river button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-size: 0.82rem;
+  padding: 0 0.28rem;
+  background: var(--paper);
+  opacity: 1;
+}
+.playhall .river [aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.playhall .resume {
+  display: grid;
+  gap: 0.4rem;
+  margin: 1rem 0;
+}
+.playhall .resume button {
+  text-align: left;
+  font-size: 0.85rem;
+}
+.playhall details {
+  margin: 0.75rem 0;
+}
+.playhall summary {
+  cursor: pointer;
+  min-height: 2.5rem;
+  line-height: 2.5rem;
+}
