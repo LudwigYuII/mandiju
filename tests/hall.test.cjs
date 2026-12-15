@@ -307,6 +307,11 @@ test("Both may submit from the same revision; first response cannot change the v
 test("Open play merges independent selections by meaning, not by stale index", () => {
   for (const id of [5, 6, 9]) {
     const g = newTable(id, id === 5 ? 1 : -1, true);
+    // Exercise two distinct stale selections without accidentally clearing the level.
+    if (id === 6) {
+      const q = g.riddles[0];
+      q.keys.sort((a,b) => Number(q.hidden.includes(a)) - Number(q.hidden.includes(b)));
+    }
     const a = submit(g, 0, choice(), 1, 1);
     assert.equal(submit(a, 1, choice(), 1, 2), null);
     const b = submit(a, 1, choice(1), 1, 2);
@@ -332,4 +337,18 @@ test("9x9 quick game handles legal stones, consecutive passes, and solo response
   const solo = teamMove(fresh(10), 40);
   assert.equal(solo.history.length, 3);
   assert.equal(solo.turn, 0);
+});
+
+test("Two simultaneous correct guesses advance exactly one puzzle and clear used letters", () => {
+  const g = newTable(6, -1, true);
+  const buttons = view(g).buttons;
+  const [first, second] = g.riddles[0].hidden.map(c => buttons.indexOf(c));
+  const a = submit(g, 0, choice(first), 1, 1);
+  assert.deepEqual(a.used, [buttons[first]]);
+  const b = submit(a, 1, choice(second), 1, 2);
+  assert.equal(b.round, 1);
+  assert.deepEqual(b.used, []);
+  assert.equal(b.score[0], 0);
+  assert.equal(view(b).readings.length, 1);
+  assert.equal(submit(b, 0, choice(first), 2, 3), null);
 });
