@@ -766,3 +766,4 @@
 .su-route li{writing-mode:vertical-rl;padding:.45rem .18rem;letter-spacing:.2em}
 .su-route [aria-current]{background:var(--vermilion);color:white;border-radius:3px}
 @media(max-width:480px){.playhall nav{grid-template-columns:repeat(2,minmax(0,1fr))}.playhall button,.playhall select{min-height:44px}.playhall input{font-size:16px}}
+.playhall nav button{display:block;text-align:left}.playhall nav button small{font-size:.82rem;opacity:1}

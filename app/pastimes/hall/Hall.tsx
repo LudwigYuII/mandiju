@@ -97,8 +97,10 @@ export default function Hall() {
   const sound = useSound();
   useEffect(() => {
     const target=["#flowers","#puzzle","#ink","#river","#case","#go","#su"].indexOf(window.location.hash)
-    if (target>=0) {
-      enter(target+5);
+    const resume=/^#resume(\d+)$/.exec(window.location.hash)
+    if (target>=0||resume&&Number(resume[1])<games.length) {
+      if(resume)toggle(true)
+      enter(resume?Number(resume[1]):target+5);
       window.history.replaceState(
         window.history.state,
         "",

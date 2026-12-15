@@ -1,6 +1,7 @@
 "use client";
 import { UiText, UiInput, UiTextarea } from "@/components/UiText";
 
+import {sample} from "@/app/fengya/atlas";
 import Link from "next/link";
 import { formatSiteTime } from "@/lib/time";
 import {
@@ -182,6 +183,8 @@ export default function WriteForm({
     document.addEventListener("keydown",close);
     return ()=>{document.removeEventListener("keydown",close);toggle.current?.focus()};
   },[quiet]);
+  const [inspiration,suggest]=useState("")
+  useEffect(()=>{suggest(sample(new URLSearchParams(location.search).get("motif")))},[])
   const [body, setBody] = useState(initialDraft?.body ?? "");
   const [city, setCity] = useState(initialDraft?.city ?? "");
   const [weatherCode, setWeatherCode] = useState<number | null>(null);
@@ -514,6 +517,7 @@ export default function WriteForm({
         </div>
       )}
 
+      {inspiration&&<aside className="card p-4"><UiText text={inspiration}/><button type="button" className="btn-ghost" onClick={()=>{setBody(old=>old+(old?"\n":"")+inspiration);suggest("")}}><UiText text="附在文末"/></button></aside>}
       <form onSubmit={onSubmit} className="space-y-7">
         <UiInput type="hidden" name="genre" value={genre} />
         <UiInput
@@ -1170,3 +1174,4 @@ export default function WriteForm({
     </div>
   );
 }
+
