@@ -1,3 +1,4 @@
+import harvest from "./harvest.json";
 export const bank =
   `唐|李白|望庐山瀑布|飞流直下三千尺，疑是银河落九天|夸张想象|三千尺放大落差，银河把瀑布引向天外。
 唐|杜甫|春望|感时花溅泪，恨别鸟惊心|移情于景|花鸟本可娱人，泪与惊却把乱世离愁写进春景。
@@ -61,6 +62,21 @@ const profiles = `李白|盛唐|夸张 想象 抒情|山水 离别 月夜|静夜
 export const poets = profiles.split("\n").map((x) => x.split("|"));
 for (const [name, era, , , ...items] of poets)
   for (const item of items) bank.push([era, name, ...item.split(":")]);
+export const curated = bank.slice();
+const original = new Set(bank.map((r) => r[3]));
+const sources = new Map<number, string>();
+for (const [era, author, title, line, id] of harvest as string[][]) {
+  if (original.has(line) || !poets.some((p) => p[0] === author)) continue;
+  sources.set(bank.length, id);
+  bank.push([era, author, title, line]);
+}
+export function reading(n: number) {
+  const row = bank[n],
+    id = sources.get(n);
+  return id
+    ? "/fengya?poem=" + id
+    : "/fengya?q=" + encodeURIComponent(row[1] + " " + row[2].split("·")[0]);
+}
 const eras = "东汉末 东晋 盛唐 中唐 晚唐 南唐 北宋 两宋 南宋 元 明 清".split(
   " ",
 );
@@ -81,4 +97,31 @@ export function grade(key: string, guess: string) {
     a,
     b,
   };
+}
+
+export function explain(key: string, guess: string) {
+  const s = grade(key, guess);
+  if (key === guess)
+    return (
+      "作者命中，满分。" +
+      s.a[1] +
+      " · 常见笔法 " +
+      s.a[2] +
+      " · 题材 " +
+      s.a[3]
+    );
+  const gap = Math.abs(eras.indexOf(s.a[1]) - eras.indexOf(s.b[1]));
+  return [
+    "时代 +" +
+      s.period +
+      "　" +
+      s.a[1] +
+      (gap ? " 与 " + s.b[1] + " 相隔 " + gap + " 段" : "，两人同期"),
+    "笔法 +" +
+      12 * s.style.length +
+      "　" +
+      (s.style.join("、") || "无共同标签"),
+    "题材 +" + 8 * s.theme.length + "　" + (s.theme.join("、") || "无共同标签"),
+    ...[s.a, s.b].map((p) => p[0] + " · " + p[2] + " / " + p[3]),
+  ].join("\n");
 }
