@@ -19,6 +19,21 @@ function read(name: string) {
   );
 }
 let index: Index | undefined;
+const aliases = new Map([
+  ["苏东坡", "苏轼"],
+  ["苏子瞻", "苏轼"],
+  ["苏子由", "苏辙"],
+  ["李太白", "李白"],
+  ["杜子美", "杜甫"],
+  ["王摩诘", "王维"],
+  ["白乐天", "白居易"],
+  ["易安居士", "李清照"],
+  ["辛稼轩", "辛弃疾"],
+  ["陆放翁", "陆游"],
+  ["柳河东", "柳宗元"],
+  ["欧阳永叔", "欧阳修"],
+]);
+
 const cache = new Map<number, Work[]>();
 function work(i: number) {
   const p = Math.floor(i / 2000);
@@ -37,16 +52,34 @@ export function GET(request: Request) {
     s
       .replace(/[\u3400-\u9fff]/g, (c) => dict[c] || c)
       .replace(/[\s\p{P}]/gu, "");
-  const q = fold(args.get("q")?.trim().slice(0, 64) || "");
+  const term = (s: string) => {
+    const value = fold(s);
+    return aliases.get(value) || value;
+  };
+  const q = term(args.get("q")?.trim().slice(0, 64) || "");
   const terms = (args.get("q") || "")
     .slice(0, 64)
     .split(/\s+/)
-    .map(fold)
+    .map(term)
     .filter(Boolean)
     .slice(0, 5);
   const id = args.get("id") || "",
-    who = fold((args.get("author") || "").slice(0, 40)),
+    who = term((args.get("author") || "").slice(0, 40)),
     kind = args.get("kind") || "";
+  if (!id && terms.length === 0 && !who && !kind && args.get("pair") === "su") {
+    const rows = ["s47000-755", "s44000-231"]
+      .map((code) => keys.findIndex(([key]) => key === code))
+      .filter((i) => i >= 0)
+      .map(work);
+    return Response.json({
+      rows,
+      total: rows.length,
+      stats,
+      ref,
+      bios: [],
+      profiles: authors.length,
+    });
+  }
   const page = Math.min(
     50000,
     Math.max(0, Math.trunc(Number(args.get("p")) || 0)),
@@ -59,9 +92,12 @@ export function GET(request: Request) {
     const [key, a, t, b] = keys[i];
     if ((id && key !== id) || (kind && key[0] !== kind) || (who && a !== who))
       continue;
+    const searchableTitle = key === "s47000-755" ? t + "怀渑池寄子瞻兄" : t;
     if (
       terms.length &&
-      !terms.every((x) => a.includes(x) || t.includes(x) || b.includes(x))
+      !terms.every(
+        (x) => a.includes(x) || searchableTitle.includes(x) || b.includes(x),
+      )
     )
       continue;
     total++;

@@ -37,6 +37,7 @@ test("Archive handles punctuation, script variants, author scoping, pagination a
       ).json();
     const hit = await get({ q: "苏轼 飞鸿" });
     assert.deepEqual(hit, await get({ q: "蘇軾 飛，鴻。" }));
+    assert.deepEqual(hit, await get({ q: "苏东坡 飞鸿" }));
     assert.equal(hit.total, 10);
     assert.equal(hit.rows.length, 8);
     assert.equal((await get({ author: "蘇軾", p: 1 })).rows.length, 1);

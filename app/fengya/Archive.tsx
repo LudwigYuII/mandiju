@@ -35,6 +35,7 @@ export default function Archive({
     [kind, limit] = useState(""),
     [page, at] = useState(0),
     [id, read] = useState(slug);
+  const [pair, compare] = useState(false);
   const [data, load] = useState<Result | null>(null),
     [note, say] = useState(""),
     [raw, original] = useState(false),
@@ -48,7 +49,14 @@ export default function Archive({
   }, [storage]);
   const uri =
     "/api/canghai?" +
-    new URLSearchParams({ q, kind, author, p: String(page), id });
+    new URLSearchParams({
+      q,
+      kind,
+      author,
+      p: String(page),
+      id,
+      pair: pair ? "su" : "",
+    });
   useEffect(() => {
     const controller = new AbortController();
     load(null);
@@ -67,6 +75,7 @@ export default function Archive({
     return () => controller.abort();
   }, [uri, attempt]);
   function start(term: string, writer = "", category = "", work = "") {
+    compare(false);
     setQuery(term);
     set(term);
     by(writer);
@@ -74,6 +83,10 @@ export default function Archive({
     at(0);
     read(work);
     anchor.current?.scrollIntoView({ block: "start" });
+  }
+  function compareSu() {
+    start("");
+    compare(true);
   }
   function mark(entry: string[]) {
     const next = history.some((r) => r[0] === entry[0])
@@ -100,7 +113,7 @@ export default function Archive({
           <input
             type="search"
             aria-label={t("查唐宋诗词")}
-            placeholder={t("篇名、作者、词牌或诗句")}
+            placeholder={t("篇名、作者、别号或诗句")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             maxLength={64}
@@ -146,6 +159,26 @@ export default function Archive({
             ),
           )}
         </div>
+      )}
+      {pair ? (
+        <aside className="bio55">
+          <h3>{t("雪泥鸿爪 · 兄弟对读")}</h3>
+          <p>
+            {t(
+              "先读苏辙的「共道长途怕雪泥」，再看苏轼如何把雪泥里的足迹写成对人生的追问。",
+            )}
+          </p>
+          <button onClick={() => start("")}>{t("回到全库")}</button>
+        </aside>
+      ) : (
+        !id &&
+        !q &&
+        !author &&
+        !kind && (
+          <button onClick={compareSu}>
+            {t("本期对读 · 苏轼与苏辙的两首渑池诗")} →
+          </button>
+        )
       )}
       <div aria-live="polite">
         {note && (
@@ -242,6 +275,16 @@ export default function Archive({
                     )}
                   </small>
                 )}
+                {key === "s47000-755" && (
+                  <aside className="bio55">
+                    <p>
+                      {t("底本题作「怀黾池寄子瞻兄」，也可用「渑池」检索。")}
+                    </p>
+                    {!pair && (
+                      <button onClick={compareSu}>{t("并读苏轼的和诗")}</button>
+                    )}
+                  </aside>
+                )}
                 {key === "s44000-231" && (
                   <aside className="bio55">
                     <strong>{t("雪泥鸿爪")}</strong>
@@ -250,9 +293,9 @@ export default function Archive({
                         "鸿雁在雪地留下爪印，飞走以后，谁还知道它去了哪里？苏轼用这个比方答弟弟苏辙，写行踪难定，也写兄弟记得同一处旧地。",
                       )}
                     </p>
-                    <button onClick={() => start("渑池", "苏辙")}>
-                      {t("再读子由写的渑池")}
-                    </button>
+                    {!pair && (
+                      <button onClick={compareSu}>{t("并读子由原诗")}</button>
+                    )}
                     <button onClick={() => start("雪泥")}>
                       {t("查看雪泥在别处的用法")}
                     </button>
