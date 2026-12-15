@@ -4,6 +4,7 @@ import { images, classics } from "./atlas";
 import { bank, poets } from "../pastimes/hall/canon";
 import { simple, useT } from "../pastimes/hall/words";
 import { Ink } from "./Ink";
+import Books from "./Books";
 import Archive from "./Archive";
 import Prosody from "./Prosody";
 import Export from "../volumes/Export";
@@ -47,6 +48,10 @@ export default function Studio({
     [history, keep] = useState<Leaf[]>([]),
     [saved, like] = useState<number[]>([]),
     [note, say] = useState("");
+  const [visited, visit] = useState(initial === 2);
+  useEffect(() => {
+    if (tab === 2) visit(true);
+  }, [tab]);
   const a = images[i],
     storage = "fengya50:" + user;
   useEffect(() => {
@@ -95,10 +100,10 @@ export default function Studio({
       <div className="no50">
         <small>{t("书斋 / 风雅")}</small>
         <nav className="ribbon">
-          {["万象谱", "文渊阁", "翰墨台"].map((s, j) => (
+          {["万象谱", "文渊阁", "翰墨台", "古籍与典故"].map((s, j) => (
             <button
               key={s}
-              aria-pressed={tab === j}
+              aria-pressed={(tab === 4 ? 3 : tab) === j}
               onClick={() => {
                 if (j === 1 && tab !== 1) toggleFull(true);
                 show(j);
@@ -293,8 +298,19 @@ export default function Studio({
             />
           </div>
         )}
-        {tab === 2 && (
-          <>
+        {(tab === 3 || tab === 4) && (
+          <Books
+            key={tab}
+            start={tab === 4}
+            search={explore}
+            draft={(s) => {
+              draft(s);
+              window.scrollTo(0, 0);
+            }}
+          />
+        )}
+        {(visited || tab === 2) && (
+          <div hidden={tab !== 2}>
             <h1>{t("翰墨台")}</h1>
             <small>
               {t("手动存稿，最近三十版仅保存在本浏览器，共用设备请留意隐私。")}
@@ -336,8 +352,8 @@ export default function Studio({
               </button>
               <button
                 onClick={() => {
-                  toggleFull(false);
-                  find("典故");
+                  show(4);
+                  window.scrollTo(0, 0);
                 }}
               >
                 {t("查典故")}
@@ -413,7 +429,7 @@ export default function Studio({
             >
               {t("保存本景矢量画")}
             </button>
-          </>
+          </div>
         )}
       </div>
       {tab === 2 && (

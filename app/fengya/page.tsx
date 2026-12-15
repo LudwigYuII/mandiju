@@ -20,7 +20,15 @@ export default async function Page({
     <Studio
       user={me?.uid || "guest"}
       initial={
-        p.tab === "write" ? 2 : p.q || p.poem || p.tab === "read" ? 1 : 0
+        p.tab === "books"
+          ? 3
+          : p.tab === "lore"
+            ? 4
+            : p.tab === "write"
+              ? 2
+              : p.q || p.poem || p.tab === "read"
+                ? 1
+                : 0
       }
       motif={
         Number.isInteger(i) && i >= 0 && i < 12
