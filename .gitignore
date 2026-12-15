@@ -11,3 +11,6 @@ android
 vapid-keys.txt
 
 .canghai/
+
+public/hanmo/texts.json
+public/hanmo/patterns.json
