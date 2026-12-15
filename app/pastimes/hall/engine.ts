@@ -1,3 +1,4 @@
+import { areaScore, placeStone, emptyBoard } from "../../../lib/go-rules";
 import { makeFlowers, riddles, winds, flight } from "./challenge";
 import {
   range,
@@ -44,8 +45,9 @@ export function fresh(id: number, chosen = -1) {
       wind?: number;
     },
     score: [0, 0],
-    grid: initial,
-    history: [initial],
+    grid: id === 10 ? emptyBoard : initial,
+    passes: 0,
+    history: [id === 10 ? emptyBoard : initial],
     race: start(id === 2),
     distance: 155 + pick(range(101)),
     hands: [pack.slice(0, 7), pack.slice(7, 14)],
@@ -106,6 +108,21 @@ export function view(g: Game) {
     buttons: string[] = [],
     detail = "",
     scene = -1;
+  if (id === 10) {
+    body = turn ? "白方落子" : "黑方落子";
+    const past = new Set(g.history);
+    if (!over)
+      for (let i = 0; i < 81; i++) {
+        if (grid[i] !== "0") continue;
+        try {
+          placeStone(grid, i, turn ? 2 : 1, past);
+          buttons.push(String(i));
+        } catch {
+          continue;
+        }
+      }
+    buttons.push("停一手");
+  }
   if (id === 0) {
     body = check(grid, turn ? -1 : 1) ? "将军" : "选棋后点落处";
     buttons = legal(grid, turn ? -1 : 1).map((x) => x.i + "-" + x.j);
@@ -238,7 +255,7 @@ export function view(g: Game) {
     route: id === 8 ? (g.route ?? [port]) : [],
     bag: id === 8 ? bag : [],
     buttons: over ? [] : buttons,
-    grid: id === 0 ? grid : "",
+    grid: id === 0 || id === 10 ? grid : "",
     distance,
     scene,
   };
@@ -252,6 +269,27 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
   const win = (n: number) => (n ? "墨胜" : "朱胜");
   g.turn = 1 - t;
   g.log = (t ? "墨" : "朱") + " · " + b;
+  if (id === 10) {
+    g.round++;
+    const pass = b === "停一手",
+      i = Number(b);
+    g.log =
+      (t ? "白" : "黑") +
+      (pass
+        ? "方停一手"
+        : " · " + String.fromCharCode(65 + (i % 9)) + (9 - Math.floor(i / 9)));
+    if (pass) g.passes++;
+    else {
+      g.grid = placeStone(g.grid, i, t ? 2 : 1, new Set(g.history));
+      g.history.push(g.grid);
+      g.passes = 0;
+    }
+    if (g.passes >= 2 || g.round >= 240) {
+      const { black, white } = areaScore(g.grid, new Set());
+      g.over =
+        (black > white ? "黑胜" : "白胜") + " · 黑 " + black + " / 白 " + white;
+    }
+  }
   if (id === 0) {
     let [i, j] = b.split("-").map(Number);
     g.grid = move(g.grid, i, j);

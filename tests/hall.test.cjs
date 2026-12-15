@@ -250,3 +250,86 @@ test("Both seats face the same wind; every range and wind admits a centre hit", 
     assert.equal(g.playerShots[1].power, 44);
   }
 });
+const {
+  newTable,
+  kind,
+  submit,
+  canPlay,
+  teamMove,
+} = require("../app/pastimes/hall/together.ts");
+const choice = (index = 0) => ({ index, power: 46, angle: 45 });
+test("All eleven games support alternating turns and both-seat starts", () => {
+  for (let i = 0; i <= 10; i++) {
+    const g = newTable(i, -1, false);
+    assert.equal(kind(g), "turn");
+    assert.equal(submit(g, 1, choice(), 1, 1), null);
+    assert.ok(submit(g, 0, choice(), 1, 1));
+    const shared = newTable(i, -1, true);
+    assert(canPlay(shared, 0) && canPlay(shared, 1));
+    const first = submit(shared, 1, choice(), 1, 1);
+    assert(first);
+    if (kind(shared) === "team") {
+      assert.equal(first.turn, 0);
+      assert.equal(submit(first, 0, choice(), 1, 2), null);
+    }
+  }
+});
+test("Both may submit from the same revision; first response cannot change the visible question or disclose a guess", () => {
+  for (const id of [3, 5, 7]) {
+    let g = newTable(id, -1, true),
+      version = 1;
+    const rounds = id === 5 ? 10 : 5;
+    for (let i = 0; i < rounds; i++) {
+      const index =
+        id === 3
+          ? 0
+          : id === 7
+            ? g.deck[i].names.indexOf(bank[g.deck[i].n][1])
+            : g.flowers[i].choices.indexOf(
+                bank[g.flowers[i].n][3].split("，")[1],
+              );
+      const first = submit(g, i % 2, choice(index), version, version);
+      assert.deepEqual(view(first), view(g));
+      assert.equal(
+        submit(first, i % 2, choice(index), version + 1, version + 1),
+        null,
+      );
+      g = submit(first, 1 - (i % 2), choice(index), version, version + 1);
+      assert(g && !g.pending);
+      assert.equal(submit(g, 0, choice(), version, version + 2), null);
+      version += 2;
+    }
+    assert.equal(g.over, "平局");
+    if (id === 5) assert.deepEqual(g.score, [10, 10]);
+    if (id === 7) assert.deepEqual(g.score, [500, 500]);
+  }
+});
+test("Open play merges independent selections by meaning, not by stale index", () => {
+  for (const id of [5, 6, 9]) {
+    const g = newTable(id, id === 5 ? 1 : -1, true);
+    const a = submit(g, 0, choice(), 1, 1);
+    assert.equal(submit(a, 1, choice(), 1, 2), null);
+    const b = submit(a, 1, choice(1), 1, 2);
+    assert(b);
+    assert.deepEqual(
+      id === 9 ? b.seen : b.used,
+      id === 9 ? [0, 1] : view(g).buttons.slice(0, 2),
+    );
+  }
+  const voyage = newTable(8, -1, true);
+  assert.equal(
+    submit(submit(voyage, 1, choice(), 1, 1), 0, choice(1), 1, 2),
+    null,
+  );
+});
+test("9x9 quick game handles legal stones, consecutive passes, and solo response", () => {
+  let g = fresh(10);
+  g = advance(g, 40);
+  assert(!view(g).buttons.includes("40"));
+  g = advance(g, view(g).buttons.length - 1);
+  g = advance(g, view(g).buttons.length - 1);
+  assert(g.over);
+  const solo = teamMove(fresh(10), 40);
+  assert.equal(solo.history.length, 3);
+  assert.equal(solo.turn, 0);
+});

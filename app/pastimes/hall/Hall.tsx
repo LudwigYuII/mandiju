@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Chess, Bones, RaceTable } from "./tables";
 import { Solo, Online } from "./Play";
 import { Garden, useSound } from "./Garden";
@@ -78,6 +78,13 @@ const games = [
     "点「查阅」看证物。选两件已查的证物可比对，点「翻阅已查卷宗」能逐页看。查到三件后，还可以继续查。",
     "答对两题就破案。累计三次误判后揭晓真相。双人轮流查证或回答，翻页和比对随时可做，不占回合。",
   ],
+  [
+    "九路围棋",
+    "快棋",
+    "点空交叉点落子。黑先，白贴 7.5 点。",
+    "对方一片棋上下左右都被围住，就会被提走。不能自杀或重复先前棋形。单机与一起玩时，你方执黑，电脑执白。",
+    "快棋按盘面数子，请先吃净死子。双方连续停一手或满 240 手结算。电脑会跟随停手。需双方核对死子时请用原围棋入口。",
+  ],
 ];
 export default function Hall() {
   const t = useT(),
@@ -87,6 +94,16 @@ export default function Hall() {
     [id, choose] = useState(-1),
     [round, reset] = useState(0);
   const sound = useSound();
+  useEffect(() => {
+    if (window.location.hash === "#go") {
+      enter(10);
+      window.history.replaceState(
+        window.history.state,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    }
+  }, []);
   function enter(n: number) {
     if (n !== id) mode(false);
     show(false);
@@ -140,7 +157,7 @@ export default function Hall() {
         <p>
           {t(
             online
-              ? "前六席对战 · 后四席合作 · 在原游戏内可从近期房间回桌"
+              ? "每款都可选轮流玩或一起玩。由房主开席时选择。"
               : "单机 · 换游戏或模式会重开",
           )}
         </p>
