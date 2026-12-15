@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { images, classics } from "./atlas";
-import { bank, poets } from "../pastimes/hall/canon";
+import { curated as bank, poets } from "../pastimes/hall/canon";
 import { simple, useT } from "../pastimes/hall/words";
 import { Ink } from "./Ink";
 import Books from "./Books";

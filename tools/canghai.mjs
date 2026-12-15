@@ -1,3 +1,4 @@
+import { sampler } from "./harvest.mjs";
 import { Converter } from "opencc-js";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
@@ -65,6 +66,7 @@ function fold(text) {
     })
     .replace(/[\s\p{P}]/gu, "");
 }
+const harvest = sampler(cc);
 const daily = [],
   featured = new Set(
     "王维 李白 杜甫 王昌龄 白居易 刘禹锡 杜牧 柳宗元 李商隐 苏轼 王安石 杨万里 陆游 范成大 朱熹 孟浩然 韦应物 欧阳修 梅尧臣 黄庭坚".split(
@@ -115,6 +117,7 @@ for (const file of files) {
     if (seen.has(hash)) continue;
     seen.add(hash);
     const id = "tsc"[k] + n + "-" + j;
+    harvest.add(k, id, a, title, body);
     keys.push([id, a, t, b]);
     pack.push([id, author, title, body]);
     if (
@@ -147,3 +150,12 @@ await save("index", {
   dict: Object.fromEntries(dict),
 });
 console.log("藏海", labels, stats, "小传", authors.length, "分册", part);
+
+const cards = harvest.rows();
+if (cards.length < 500) throw Error("雅戏馆题库不足");
+await writeFile("app/pastimes/hall/harvest.json", JSON.stringify(cards));
+console.log(
+  "雅戏馆新增候选",
+  cards.length,
+  new Set(cards.map((r) => r[1])).size,
+);

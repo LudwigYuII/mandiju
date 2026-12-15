@@ -13,7 +13,7 @@ import {
   roll,
   check,
 } from "./board";
-import { poets, bank, grade } from "./canon";
+import { poets, bank, grade, explain, reading, curated } from "./canon";
 import { cases, ports, encounters } from "./stories";
 const halves = Array.from(
   new Set(
@@ -21,6 +21,39 @@ const halves = Array.from(
   ),
 );
 const dice = (a: number[]) => a.join("｜");
+const byAuthor = poets
+  .map(([name]) => {
+    const items = range(bank.length).filter((n) => bank[n][1] === name);
+    const others = poets
+      .map((p) => p[0])
+      .filter((x) => x !== name)
+      .sort((a, b) => grade(name, b).points - grade(name, a).points);
+    return { name, items, others };
+  })
+  .filter((x) => x.items.length);
+function inkDeck() {
+  const selected = new Set<string>();
+  return [false, true, false, true, true].map((deep) => {
+    const available = byAuthor.filter((p) => !selected.has(p.name));
+    const candidates = available.filter((p) =>
+      p.items.some((n) => n >= curated.length === deep),
+    );
+    const { name, items, others } = pick(
+      candidates.length ? candidates : available,
+    );
+    selected.add(name);
+    const matching = items.filter((n) => n >= curated.length === deep);
+    const near = shuffle(others.slice(0, 8)).slice(0, 3);
+    return {
+      n: pick(matching.length ? matching : items),
+      names: shuffle([
+        name,
+        ...near,
+        ...shuffle(others.filter((x) => !near.includes(x))).slice(0, 4),
+      ]),
+    };
+  });
+}
 export function fresh(id: number, chosen = -1) {
   const pack = shuffle(
     range(6).flatMap((i) => range(6 - i).map((j) => [i + 1, i + j + 1])),
@@ -59,18 +92,9 @@ export function fresh(id: number, chosen = -1) {
     letters: shuffle([
       ...new Set([...text.replace(/，/g, ""), ...halves.slice(0, 3).join("")]),
     ]),
-    deck: shuffle(range(bank.length))
-      .slice(0, 5)
-      .map((n) => ({
-        n,
-        names: shuffle([
-          bank[n][1],
-          ...shuffle(
-            poets.map((a) => a[0]).filter((v) => v !== bank[n][1]),
-          ).slice(0, 7),
-        ]),
-      })),
-    itinerary: id===11 ? stops.map(()=>[shuffle(range(3)),shuffle(range(3))]):[],
+    deck: id === 7 ? inkDeck() : [],
+    itinerary:
+      id === 11 ? stops.map(() => [shuffle(range(3)), shuffle(range(3))]) : [],
     port: 0,
     time: 13,
     riverEdition: 2,
@@ -192,12 +216,18 @@ export function view(g: Game) {
     buttons = q.names;
     detail = "第 " + (round + 1) + " / 5 题 · 挑选一位作者";
   }
-  if(id===11){
-    const stop=stops[Math.min(round,stops.length-1)]
-    const n=g.port===1?2:8
-    body=over?"":(round+1)+" / "+stops.length+" · "+stop[0]
-    detail=(over?"旅札已成":g.port?stop[n+1]:stop[1])+"\n随身 · "+(bag.join("、")||"尚无信物")
-    if(!over)buttons=g.port?g.itinerary[round][g.port-1].map(i=>stop[n+2+i]):["取"+stop[2],"取"+stop[8]]
+  if (id === 11) {
+    const stop = stops[Math.min(round, stops.length - 1)];
+    const n = g.port === 1 ? 2 : 8;
+    body = over ? "" : round + 1 + " / " + stops.length + " · " + stop[0];
+    detail =
+      (over ? "旅札已成" : g.port ? stop[n + 1] : stop[1]) +
+      "\n随身 · " +
+      (bag.join("、") || "尚无信物");
+    if (!over)
+      buttons = g.port
+        ? g.itinerary[round][g.port - 1].map((i) => stop[n + 2 + i])
+        : ["取" + stop[2], "取" + stop[8]];
   }
   if (id === 8) {
     scene = port;
@@ -258,7 +288,17 @@ export function view(g: Game) {
                 : "",
           }
         : null,
-    review: id === 7 || id===11 ? (g.review ?? []) : [],
+    readings:
+      id === 7
+        ? g.deck.slice(0, round).map((q) => reading(q.n))
+        : id === 5 && g.flowers
+          ? g.flowers.slice(0, round).map((q) => reading(q.n))
+          : id === 6 && g.riddles
+            ? g.riddles
+                .slice(0, round + (over && round < 3 ? 1 : 0))
+                .map((q) => reading(q.index))
+            : [],
+    review: id === 7 || id === 11 ? (g.review ?? []) : [],
     expanded: id === 8 && g.riverEdition === 2,
     events: id === 8 ? (g.events ?? []) : [],
     route: id === 8 ? (g.route ?? [port]) : [],
@@ -436,22 +476,8 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
       "　+" +
       s.points +
       "\n" +
-      (b === row[1] ? [s.a] : [s.a, s.b])
-        .map((a) => a.slice(0, 4).join(" · "))
-        .join("\n") +
-      "\n" +
-      (b === row[1]
-        ? "作者命中，满分"
-        : "时代 +" +
-          s.period +
-          "　共通笔法 " +
-          s.style.join("、") +
-          " +" +
-          12 * s.style.length +
-          "　题材 " +
-          s.theme.join("、") +
-          " +" +
-          8 * s.theme.length);
+      explain(row[1], b) +
+      (row[5] ? "\n" + row[5] : "");
     g.round++;
     (g.review ??= []).push(g.log);
     if (g.round === 5) g.over = "全卷均分 " + g.score[0] / 5 + " / 100";
@@ -493,15 +519,37 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
         g.over = "暮色合拢，舟宿" + ports[g.port][0] + "。未及题卷。";
     }
   }
-  if(id===11){
-    const stop=stops[r]
-    if(!g.port){g.port=k+1;g.log="选定 · "+b.slice(1)}
-    else{
-      const n=g.port===1?2:8,ok=b===stop[n+2]
-      if(ok){g.bag.push(stop[n]);g.score[g.port-1]++}
-      g.log=stop[0]+" · "+(ok?"收入"+stop[n]:"正解是"+stop[n+2])+"。"+stop[n+5]
-      g.review.push(g.log);g.port=0;g.round++
-      if(g.round===stops.length)g.over=(g.bag.length<3?"留白待续":g.score[0]>g.score[1]?"寄子由书":"东坡行藏录")+" · 收得 "+g.bag.length+" 件信物"
+  if (id === 11) {
+    const stop = stops[r];
+    if (!g.port) {
+      g.port = k + 1;
+      g.log = "选定 · " + b.slice(1);
+    } else {
+      const n = g.port === 1 ? 2 : 8,
+        ok = b === stop[n + 2];
+      if (ok) {
+        g.bag.push(stop[n]);
+        g.score[g.port - 1]++;
+      }
+      g.log =
+        stop[0] +
+        " · " +
+        (ok ? "收入" + stop[n] : "正解是" + stop[n + 2]) +
+        "。" +
+        stop[n + 5];
+      g.review.push(g.log);
+      g.port = 0;
+      g.round++;
+      if (g.round === stops.length)
+        g.over =
+          (g.bag.length < 3
+            ? "留白待续"
+            : g.score[0] > g.score[1]
+              ? "寄子由书"
+              : "东坡行藏录") +
+          " · 收得 " +
+          g.bag.length +
+          " 件信物";
     }
   }
   if (id === 9) {
@@ -519,4 +567,3 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
   }
   return g;
 }
-
