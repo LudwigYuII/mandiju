@@ -1,7 +1,7 @@
 "use client";
 import { UiText, UiInput, UiTextarea } from "@/components/UiText";
 
-import {sample} from "@/app/fengya/atlas";
+import {sample,images} from "@/app/fengya/atlas";
 import Link from "next/link";
 import { formatSiteTime } from "@/lib/time";
 import {
@@ -517,7 +517,12 @@ export default function WriteForm({
         </div>
       )}
 
-      {inspiration&&<aside className="card p-4"><UiText text={inspiration}/><button type="button" className="btn-ghost" onClick={()=>{setBody(old=>old+(old?"\n":"")+inspiration);suggest("")}}><UiText text="附在文末"/></button></aside>}
+      {inspiration&&!isPostcard&&<aside className="card p-4"><UiText text={inspiration}/>
+      <button type="button" className="btn-ghost" onClick={()=>{
+        const n=images.findIndex(x=>inspiration.startsWith("「"+x[0]+"」"))
+        const kind:PaperKind=`flower-${n===9||n===10?"rose":[0,3,4,5,8].includes(n)?"jade":"cream"}-${[3,6,9].includes(n)?"dots":n%2?"lines":"clear"}-frame`
+        setPaper(kind)
+      }}><UiText text="套用同色花笺"/></button><button type="button" className="btn-ghost" onClick={()=>{setBody(old=>old+(old?"\n":"")+inspiration);suggest("")}}><UiText text="附在文末"/></button></aside>}
       <form onSubmit={onSubmit} className="space-y-7">
         <UiInput type="hidden" name="genre" value={genre} />
         <UiInput

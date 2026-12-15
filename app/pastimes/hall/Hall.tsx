@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Lesson from "./Lesson";
 import { Chess, Bones, RaceTable } from "./tables";
 import { Solo, Online } from "./Play";
 import { Garden, useSound } from "./Garden";
@@ -202,12 +203,13 @@ export default function Hall() {
             </button>
           </header>
           <details className="howto">
-            <summary>{t("怎么玩")}</summary>
+            <summary>{t("怎么玩 · 试一手")}</summary>
             <ol>
               {games[id].slice(3).map((x) => (
                 <li key={x}>{t(x)}</li>
               ))}
             </ol>
+            <Lesson id={id}/>
           </details>
           <p className="goal">
             {t(

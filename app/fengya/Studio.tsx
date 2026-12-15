@@ -278,6 +278,19 @@ export default function Studio({
             </div>
             <details>
               <summary>{t("历史手稿 · " + history.length)}</summary>
+              {!!history.length && (
+                <button
+                  onClick={() => {
+                    if (confirm(t("清空本浏览器中的所有历史手稿？"))) {
+                      localStorage.removeItem(storage);
+                      keep([]);
+                      say("历史已清空。");
+                    }
+                  }}
+                >
+                  {t("清空本机手稿历史")}
+                </button>
+              )}
               {history.map((v, n) => (
                 <p key={n}>
                   <button
@@ -301,6 +314,26 @@ export default function Studio({
             </details>
             <Prosody body={body} />
             <Export />
+            <button
+              onClick={() => {
+                const svg = document.querySelector(".print50 svg");
+                if (!svg) return;
+                const a = document.createElement("a");
+                const pic = svg.cloneNode(true) as SVGElement;
+                pic.setAttribute("width", "1680");
+                pic.setAttribute("height", "816");
+                a.href = URL.createObjectURL(
+                  new Blob([new XMLSerializer().serializeToString(pic)], {
+                    type: "image/svg+xml",
+                  }),
+                );
+                a.download = images[i][0] + ".svg";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+              }}
+            >
+              {t("保存本景矢量画")}
+            </button>
           </>
         )}
       </div>

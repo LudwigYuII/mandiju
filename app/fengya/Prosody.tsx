@@ -149,8 +149,9 @@ export default function Prosody({ body }: { body: string }) {
             <p>
               {t(
                 "平水韵选字 · " +
-                  (old.filter((s) => s.includes(key)).join(" / ") ||
-                    "暂未收录"),
+                  (old
+                    .filter((s) => s.split(" ")[1].includes(key))
+                    .join(" / ") || "暂未收录"),
               )}
             </p>
           </>

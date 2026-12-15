@@ -37,11 +37,13 @@ export function Ink({
                 "L" +
                 i * 3 +
                 " " +
-                (99 +
-                  20 * j +
-                  (34 - j * 5) * Math.sin(i * 0.047 + index + j * 2) +
-                  9 * Math.cos(i * 0.175 + index) +
-                  4 * Math.sin(i * 4.52)),
+                Math.round(
+                  99 +
+                    20 * j +
+                    (34 - j * 5) * Math.sin(i * 0.047 + index + j * 2) +
+                    9 * Math.cos(i * 0.175 + index) +
+                    4 * Math.sin(i * 4.52),
+                ),
             ).join(" ") +
             " V161Z"
           }
@@ -84,6 +86,79 @@ export function Ink({
           stroke={night ? "#f8ecd6" : "#294b42"}
         />
       ))}
+      {index === 7 && (
+        <path d="M141 168V109L111 160Z" fill="#e7c9a5" stroke="#5c5244" />
+      )}
+      {index === 11 && (
+        <g fill="none" stroke="#fcf6e8" opacity=".6" strokeWidth="4">
+          {[0, 1, 2].map((j) => (
+            <path
+              key={j}
+              d={"M" + (20 + 64 * j) + " " + (57 - 9 * j) + "q24 -6 52 0t80 -3"}
+            />
+          ))}
+        </g>
+      )}
+      {(index === 5 || index === 9) && (
+        <g>
+          <path
+            d="M-8 90Q18 24 96 22T174 -10"
+            fill="none"
+            stroke="#433f34"
+            strokeWidth="7"
+          />
+          {Array.from({ length: 18 }, (_, j) => {
+            const a = 24 + 7 * j,
+              b = 22 + Math.round((j - 10) ** 2 * 0.2);
+            return index === 5 ? (
+              <g
+                key={j}
+                transform={
+                  "translate(" +
+                  a +
+                  " " +
+                  b +
+                  ") rotate(" +
+                  ((j % 3) * 4 - 6) +
+                  ")"
+                }
+              >
+                <path
+                  stroke="#52745b"
+                  fill="none"
+                  d={"M0 0q-10 24 6 " + (55 + (j % 5) * 13)}
+                />
+                {Array.from({ length: 6 }, (_, m) => (
+                  <path
+                    key={m}
+                    d={
+                      "M-2 " + (11 + m * 8) + "q" + (m % 2 ? 9 : -9) + " 6 0 12"
+                    }
+                    fill="#668154"
+                  />
+                ))}
+              </g>
+            ) : (
+              <g
+                key={j}
+                transform={"translate(" + a + " " + (b + 8 * Math.sin(j)) + ")"}
+              >
+                {[0, 72, 144, 216, 288].map((r) => (
+                  <ellipse
+                    key={r}
+                    transform={"rotate(" + r + ")"}
+                    cy="-3"
+                    rx="2.8"
+                    ry="3.6"
+                    fill={j % 2 ? "#cd8173" : "#f7c4ad"}
+                  />
+                ))}
+                <circle r="1.5" fill="#e3ba73" />
+              </g>
+            );
+          })}
+        </g>
+      )}
       {sky &&
         Array.from({ length: 75 }, (_, i) => (
           <path
