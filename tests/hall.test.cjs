@@ -74,7 +74,7 @@ test("All ten tables accept a first move without mutating the prior state", () =
     assert.ok(view(next).log);
   }
 });
-test("River full ending and three mysteries are reachable", () => {
+test("River full ending and six mysteries are reachable", () => {
   let g = fresh(8);
   for (const label of [
     "捎信",
@@ -100,4 +100,29 @@ test("River full ending and three mysteries are reachable", () => {
     for (const q of c.questions) a = advance(a, view(a).buttons.indexOf(q[1]));
     assert.equal(a.over, c.end);
   }
+});
+test("Ink review records completed answers only, including both players", () => {
+  let g = fresh(7);
+  assert.deepEqual(view(g).review, []);
+  for (let r = 0; r < 5; r++) {
+    const q = g.deck[r];
+    g = advance(g, q.names.indexOf(bank[q.n][1]));
+    assert.equal(view(g).review.length, r + 1);
+    assert.ok(view(g).review[r].includes(bank[q.n][3]));
+  }
+  assert.equal(g.score[0], 500);
+});
+test("Voyage traces revisits and remains compatible with previous rooms", () => {
+  let g = fresh(8);
+  delete g.route;
+  g = advance(g, view(g).buttons.indexOf("往松寺"));
+  g = advance(g, view(g).buttons.indexOf("往芦湾"));
+  assert.deepEqual(view(g).route, [0, 2, 0]);
+  assert.equal(g.time, 8);
+});
+test("Arriving at the final port on the tenth crossing still permits signing", () => {
+  const g = { ...fresh(8), time: 1 };
+  const docked = advance(g, view(g).buttons.indexOf("往归浦"));
+  assert.deepEqual(view(docked).buttons, ["题卷"]);
+  assert.match(advance(docked, 0).over, /归航/);
 });

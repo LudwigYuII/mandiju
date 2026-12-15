@@ -3,6 +3,10 @@ import { UiText } from "@/components/UiText";
 import Reveal from "@/components/Reveal";
 
 const LOG: { v: string; date: string; items: string[] }[] = [
+  {v:"v3.8 · 归舟",date:"2026-12-15",items:[
+    "双人联机可从同款游戏的最近八席回桌。辨墨新增本局逐题回顾。",
+    "千里江山新增可点选的七渡航图与舟行录。墨案新增三卷，单机可选案，联机由房主选案。",
+  ]},
   {v:"v3.7 · 同舟",date:"2026-12-15",items:[
     "雅戏馆十席均可单机或凭房间码双人游玩，前六席对战，后四席合作。",
     "辨墨只猜作者，按时代、笔法与题材的接近程度给分。题库扩至三十九位作者、一百二十组诗词。",

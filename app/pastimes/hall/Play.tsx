@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { room, type Snapshot } from "./room";
+import { Journey, Volumes } from "./Journey";
+import { room, recentRooms, type Snapshot } from "./room";
 import { fresh, view, advance, type Display } from "./engine";
 import { side } from "./board";
 import { Scroll } from "./Landscape";
@@ -56,10 +57,21 @@ function Panel({
           {t(v.log)}
         </div>
       )}
+      {v.review.length > 1 && (
+        <details>
+          <summary>{t("逐题回顾 · " + v.review.length)}</summary>
+          {v.review.map((text, i) => (
+            <div className="receipt" key={i}>
+              {t("第 " + (i + 1) + " 题　" + text)}
+            </div>
+          ))}
+        </details>
+      )}
       {v.id === 7 && <p>{t("卷分 " + v.score[0] + " / 500")}</p>}
       {v.id === 3 && <p>{t("朱 " + v.score[0] + " · 墨 " + v.score[1])}</p>}
       {!v.over && <blockquote>{t(v.body)}</blockquote>}
       {v.detail && <p style={{ whiteSpace: "pre-line" }}>{t(v.detail)}</p>}
+      {v.id === 8 && <Journey v={v} active={active} send={send} />}
       {v.over ? (
         <h2>{t(v.over)}</h2>
       ) : v.id === 0 ? (
@@ -70,11 +82,13 @@ function Panel({
         ) : null
       ) : (
         <div className="choices">
-          {v.buttons.map((x, i) => (
-            <button key={i} disabled={!active} onClick={() => send(i)}>
-              {t(x)}
-            </button>
-          ))}
+          {v.buttons.map((x, i) =>
+            v.id === 8 && x.startsWith("往") ? null : (
+              <button key={i} disabled={!active} onClick={() => send(i)}>
+                {t(x)}
+              </button>
+            ),
+          )}
         </div>
       )}
     </>
@@ -82,7 +96,21 @@ function Panel({
 }
 export function Solo({ id }: { id: number }) {
   const [g, set] = useState(() => fresh(id));
-  return <Panel v={view(g)} send={(i) => set(advance(g, i))} />;
+  const [selected, choose] = useState(-1);
+  return (
+    <>
+      {id === 9 && !g.seen.length && (
+        <Volumes
+          selected={selected}
+          choose={(n) => {
+            choose(n);
+            set(fresh(9, n));
+          }}
+        />
+      )}
+      <Panel v={view(g)} send={(i) => set(advance(g, i))} />
+    </>
+  );
 }
 export function Online({ id }: { id: number }) {
   const t = useT(),
@@ -91,11 +119,27 @@ export function Online({ id }: { id: number }) {
     [msg, say] = useState(""),
     [busy, lock] = useState(false),
     pending = useRef(false);
+  const [selected, choose] = useState(-1),
+    [recent, list] = useState<Awaited<ReturnType<typeof recentRooms>>>([]);
+  useEffect(() => {
+    let alive = true;
+    recentRooms(id)
+      .then((r) => {
+        if (alive) list(r);
+      })
+      .catch(() => {
+        if (alive) say("近期房间暂不可用，可手动输入房间码。");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [id]);
   async function run(
     op: "create" | "join" | "play" | "read",
     i = -1,
     p = 0,
     a = 0,
+    resume?: string,
   ) {
     if (pending.current) return;
     pending.current = true;
@@ -103,11 +147,12 @@ export function Online({ id }: { id: number }) {
     try {
       const next = await room(
         op,
-        s?.code ?? input.trim().toLowerCase(),
+        resume ?? s?.code ?? input.trim().toLowerCase(),
         i,
         s?.rev ?? -1,
         p,
         a,
+        selected,
       );
       if (!next) {
         say("请核对房间码、席位与有效期，或稍后重试。");
@@ -143,6 +188,28 @@ export function Online({ id }: { id: number }) {
               "同一游戏内，房主把房间码私下给一位朋友。先加入者落座。双方轮流操作，24 小时内凭码可回桌。",
             )}
           </p>
+          {!!recent.length && (
+            <div className="resume">
+              <strong>{t("最近八席 · 点击回桌")}</strong>
+              {recent.map((r) => (
+                <button
+                  disabled={busy}
+                  key={r.code}
+                  onClick={() => run("read", -1, 0, 0, r.code)}
+                >
+                  {t(
+                    r.status +
+                      " · 尾号 " +
+                      r.code.slice(-5) +
+                      " · 余 " +
+                      Math.max(1, Math.ceil((r.expires - Date.now()) / 60000)) +
+                      " 分钟",
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+          {id === 9 && <Volumes selected={selected} choose={choose} />}
           <button disabled={busy} onClick={() => run("create", id)}>
             {t("开双人席")}
           </button>
