@@ -1,0 +1,160 @@
+.fy {
+  max-width: 58rem;
+  margin: 1.25rem auto 2rem;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.fy :is(h1, h2, h3) {
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  margin: 0.65em 0;
+  color: var(--pine);
+  font-weight: 400;
+}
+.fy h1 {
+  font-size: 2rem;
+}
+.fy h2 {
+  font-size: 1.55rem;
+}
+.fy h3 {
+  font-size: 1.2rem;
+}
+.fy small,
+.fy summary {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.fy p {
+  margin: 0.65rem 0;
+  white-space: pre-wrap;
+}
+.fy .ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
+  align-items: center;
+  margin: 0.7rem 0;
+}
+.fy :is(button, a, select, summary) {
+  min-height: 44px;
+  cursor: pointer;
+  padding: 0.45rem 0.65rem;
+  max-width: 100%;
+}
+.fy :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pine);
+  border-bottom: 1px solid var(--paper-edge);
+}
+.fy button[aria-pressed="true"],
+.fy .primary,
+.fy button:hover {
+  background: var(--pine);
+  color: var(--paper);
+}
+.fy :is(textarea, input, select) {
+  font-size: 16px;
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  padding: 0.55rem;
+  max-width: 100%;
+  color: inherit;
+}
+.fy textarea,
+.fy input {
+  display: block;
+  width: 100%;
+  margin: 0.6rem 0;
+}
+.fy article,
+.fy.spread {
+  padding: 1.2rem 0;
+  border-top: 1px solid var(--paper-edge);
+}
+.fy .spread,
+.fy.spread {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+.fy .spread > *,
+.fy.spread > * {
+  min-width: 0;
+}
+.fy .seal50 {
+  border: 2px solid var(--vermilion);
+  padding: 0.2rem;
+  color: var(--vermilion);
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+}
+.fy .leaf {
+  padding: clamp(1rem, 4vw, 3rem);
+  background: var(--paper2);
+  line-height: 2.1;
+  white-space: pre-wrap;
+}
+.fy .upright {
+  writing-mode: vertical-rl;
+  height: 24rem;
+  width: 100%;
+  overflow: auto;
+}
+@media (max-width: 680px) {
+  .fy .spread,
+  .fy.spread {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .fy .ribbon {
+    gap: 0.3rem;
+  }
+  .fy :is(button, a) {
+    padding: 0.42rem 0.5rem;
+  }
+  .folio .scroll-art {
+    padding-bottom: 5rem;
+    background-size:
+      100% 100%,
+      auto 42%;
+  }
+  .directory > div > button {
+    min-width: 44px;
+  }
+  .index-sheet a {
+    min-height: 48px;
+  }
+  .quiet-writing textarea {
+    font-size: 18px !important;
+    line-height: 2;
+  }
+  .fy h1 {
+    font-size: 1.65rem;
+  }
+}
+@media print {
+  body:has(.print50) :is(.station, footer, .no50),
+  body:has(.print50) [role="banner"] {
+    display: none !important;
+  }
+  .fy .print50 {
+    background: white;
+    color: black;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+  .print50 article {
+    break-before: page;
+  }
+  .print50 .upright {
+    writing-mode: horizontal-tb;
+    height: auto;
+    overflow: visible;
+  }
+}
