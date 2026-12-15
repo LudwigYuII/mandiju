@@ -1,3 +1,4 @@
+import { flight, winds } from "./challenge";
 import { Court } from "./Court";
 import { useState, useEffect } from "react";
 import { pick, range } from "./board";
@@ -5,16 +6,24 @@ import { useT } from "./words";
 import { Bronze } from "./Landscape";
 export function Pot({
   target,
+  wind: remoteWind,
   previous,
   send,
 }: {
   target?: number;
-  previous?: null | { power: number; angle: number; distance: number };
+  wind?: number;
+  previous?: null | {
+    power: number;
+    angle: number;
+    distance: number;
+    wind?: number;
+  };
   send?: (p: number, a: number) => void;
 }) {
   const t = useT(),
     [trace, remember] = useState(previous ?? null),
     [visible, toggle] = useState(true),
+    [breeze] = useState(winds),
     [local, set] = useState(() => pick(range(101)) + 155),
     [angle, tilt] = useState(48),
     [power, push] = useState(47),
@@ -22,11 +31,8 @@ export function Pot({
     [f, frame] = useState(-1),
     [msg, say] = useState("");
   const distance = target ?? local;
-  const theta = (angle * Math.PI) / 180,
-    vx = power * Math.cos(theta),
-    vy = power * Math.sin(theta),
-    duration = (vy + Math.sqrt(vy * vy + 160)) / 10,
-    land = vx * duration,
+  const wind = remoteWind ?? breeze[Math.min(shots.length, 4)];
+  const { vx, vy, duration, land } = flight(power, angle, wind),
     air = f >= 0;
   useEffect(() => {
     if (!air) return;
@@ -46,7 +52,7 @@ export function Pot({
         send(power, angle);
         return;
       }
-      remember({ power, angle, distance });
+      remember({ power, angle, distance, wind });
       save([...shots, score]);
       say(
         score
@@ -72,7 +78,13 @@ export function Pot({
         <Court />
         {trace && visible && !air && <Trail {...trace} />}
         {air && (
-          <Trail angle={angle} power={power} distance={distance} progress={f} />
+          <Trail
+            angle={angle}
+            power={power}
+            distance={distance}
+            progress={f}
+            wind={wind}
+          />
         )}
         <g transform={"translate(" + (distance + 25) + " 157)"} fill="#86563c">
           <Bronze />{" "}
@@ -106,6 +118,15 @@ export function Pot({
                 msg,
         )}
       </p>
+      <div className="breeze">
+        {t(
+          wind === 0
+            ? "无风 · 先试投一次"
+            : wind < 0
+              ? "← 逆风 " + -wind + " · 加点力"
+              : "顺风 " + wind + " → · 减点力",
+        )}
+      </div>
       {trace && (
         <label>
           <input
@@ -120,7 +141,9 @@ export function Pot({
               "° / 力度 " +
               trace.power +
               " / 壶距 " +
-              trace.distance,
+              trace.distance +
+              " / 风 " +
+              (trace.wind ?? 0),
           )}
         </label>
       )}
@@ -151,6 +174,7 @@ export function Pot({
             />
           </label>
           <button
+            className="throw-now"
             disabled={air}
             onClick={() => {
               say("");
@@ -170,16 +194,18 @@ function Trail({
   power,
   distance,
   progress = 1,
+  wind = 0,
 }: {
   angle: number;
   power: number;
   distance: number;
   progress?: number;
+  wind?: number;
 }) {
   const rad = (angle * Math.PI) / 180,
     vy = power * Math.sin(rad),
     duration = (progress * (vy + Math.sqrt(vy * vy + 160))) / 10,
-    dx = power * Math.cos(rad) * duration;
+    dx = (power * Math.cos(rad) + wind) * duration;
   return (
     <g fill="none" stroke="#88432a">
       <path

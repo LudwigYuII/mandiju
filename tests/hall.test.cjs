@@ -196,3 +196,57 @@ test("Twelve crossings, independent side quests and a shared log", () => {
     if (title === "合卷") assert.equal(new Set(view(g).events).size, 3);
   }
 });
+test("Couplets reward the chosen answer across five turns each", () => {
+  let g = fresh(5);
+  for (let i = 0; i < 10; i++) {
+    const opts = view(g).buttons;
+    assert.equal(new Set(opts).size, 4);
+    const answer = bank[g.flowers[i].n][3].split("，")[1];
+    const k = opts.indexOf(answer);
+    assert.ok(k >= 0);
+    g = advance(g, i % 2 ? (k + 1) % 4 : k);
+  }
+  assert.deepEqual(g.score, [5, 0]);
+  assert.equal(g.over, "朱胜");
+  assert.equal(fresh(5, 1).flowers, null);
+});
+test("Three escalating puzzles share a mistake budget, with legacy single puzzles preserved", () => {
+  let g = fresh(6);
+  for (let i = 0; i < 3; i++) {
+    const hidden = g.riddles[i].hidden;
+    assert.equal(hidden.length, i + 2);
+    g = advance(
+      g,
+      view(g).buttons.findIndex((c) => !hidden.includes(c)),
+    );
+    for (const c of hidden) g = advance(g, view(g).buttons.indexOf(c));
+    assert.equal(g.score[0], i + 1);
+  }
+  assert.match(g.over, /三关全通/);
+  assert.equal(fresh(6, 1).riddles, null);
+});
+test("Both seats face the same wind; every range and wind admits a centre hit", () => {
+  const { flight } = require("../app/pastimes/hall/challenge.ts");
+  for (let wind = -4; wind <= 4; wind++) {
+    const lands = [];
+    for (let p = 34; p <= 53; p++)
+      for (let a = 28; a <= 58; a++) lands.push(flight(p, a, wind).land);
+    for (let d = 155; d <= 255; d++)
+      assert.ok(
+        lands.some((x) => Math.abs(x - d) <= 4),
+        String([d, wind]),
+      );
+  }
+  let g = fresh(3);
+  for (let i = 0; i < 5; i++) {
+    const d = g.distance,
+      w = view(g).wind;
+    assert.equal(Math.abs(w), i);
+    g = advance(g, 0, 45, 46);
+    assert.equal(view(g).wind, w);
+    assert.equal(g.distance, d);
+    g = advance(g, 0, 44, 48);
+    assert.equal(g.playerShots[0].power, 45);
+    assert.equal(g.playerShots[1].power, 44);
+  }
+});

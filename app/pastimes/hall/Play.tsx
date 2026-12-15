@@ -43,6 +43,7 @@ function Board({
   );
 }
 function Panel({
+  solo = false,
   v,
   send,
   active = true,
@@ -50,14 +51,51 @@ function Panel({
   v: Display;
   send: Send;
   active?: boolean;
+  solo?: boolean;
 }) {
   const t = useT();
   return (
     <>
+      {v.id === 5 && v.challenge && (
+        <p>
+          {t(
+            solo
+              ? "答对 " + (v.score[0] + v.score[1]) + " / 10"
+              : "朱 " + v.score[0] + " · 墨 " + v.score[1],
+          )}
+        </p>
+      )}
+      {v.raceBoard && (
+        <div
+          className="track"
+          style={{
+            gridTemplateColumns:
+              "repeat(" + (v.id === 1 ? 8 : 6) + ",minmax(0,1fr))",
+          }}
+        >
+          {Array.from({ length: v.id === 1 ? 16 : 12 }, (_, i) => {
+            const count = v.id === 1 ? 16 : 12,
+              n = i < count / 2 ? i + 1 : count * 1.5 - i;
+            return (
+              <div key={n}>
+                {n}
+                <strong className="red">
+                  {"●".repeat(v.raceBoard![0].filter((x) => x === n).length)}
+                </strong>
+                <strong>
+                  {"●".repeat(
+                    v.raceBoard![1].filter((x) => x === count + 1 - n).length,
+                  )}
+                </strong>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {v.scene >= 0 && <Scroll place={v.scene} />}
       {v.log && (
         <div className="receipt" role="status">
-          {t(v.log)}
+          {t(solo && v.id === 5 ? v.log.slice(1) : v.log)}
         </div>
       )}
       {v.review.length > 1 && (
@@ -84,15 +122,39 @@ function Panel({
           ended={!!v.over}
         />
       )}
-      {v.id === 8 && <Journey v={v} active={active} send={send} />}
+      {v.id === 8 && (
+        <>
+          {!v.over &&
+            v.buttons.map((x, i) =>
+              x.startsWith("往") ? null : (
+                <button
+                  className="visit-port"
+                  key={i}
+                  disabled={!active}
+                  onClick={() => send(i)}
+                >
+                  {t(x)}
+                </button>
+              ),
+            )}
+          <Journey v={v} active={active} send={send} />
+        </>
+      )}
       {v.over ? (
-        <h2>{t(v.over)}</h2>
-      ) : v.id === 9 ? null : v.id === 0 ? (
+        <h2>
+          {t(
+            solo && v.id === 5
+              ? "挑战完成 · 答对 " + (v.score[0] + v.score[1]) + " 句"
+              : v.over,
+          )}
+        </h2>
+      ) : v.id === 9 || v.id === 8 ? null : v.id === 0 ? (
         <Board key={v.grid} v={v} send={send} active={active} />
       ) : v.id === 3 ? (
         active ? (
           <Pot
             previous={v.previous}
+            wind={v.wind}
             target={v.distance}
             send={(p, a) => send(0, p, a)}
           />
@@ -125,7 +187,7 @@ export function Solo({ id }: { id: number }) {
           }}
         />
       )}
-      <Panel v={view(g)} send={(i) => set(advance(g, i))} />
+      <Panel solo v={view(g)} send={(i) => set(advance(g, i))} />
     </>
   );
 }
@@ -226,6 +288,21 @@ export function Online({ id }: { id: number }) {
               ))}
             </div>
           )}
+          {(id === 5 || id === 6) && (
+            <label>
+              {t("开房玩法")}
+              <select
+                className="input"
+                value={selected}
+                onChange={(e) => choose(Number(e.target.value))}
+              >
+                <option value={-1}>
+                  {t(id === 5 ? "对句挑战" : "残卷三关")}
+                </option>
+                <option value={1}>{t("经典模式")}</option>
+              </select>
+            </label>
+          )}
           {id === 9 && <Volumes selected={selected} choose={choose} />}
           <button disabled={busy} onClick={() => run("create", id)}>
             {t("开双人席")}
@@ -273,6 +350,15 @@ export function Online({ id }: { id: number }) {
                       : "等对方落手"),
             )}
           </p>
+          {(id === 5 || id === 6) && !s.game.challenge && (
+            <p>
+              {t(
+                id === 5
+                  ? "经典行令 · 轮流选含令字的句子，最后出句者胜。"
+                  : "经典猜字 · 猜出整句，双方共有六次失误机会。",
+              )}
+            </p>
+          )}
           {s.ready && (
             <Panel
               key={id === 9 ? s.code : s.rev}

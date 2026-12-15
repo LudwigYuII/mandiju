@@ -1,3 +1,4 @@
+import { makeFlowers, riddles, winds, flight } from "./challenge";
 import {
   range,
   pick,
@@ -17,7 +18,7 @@ const halves = Array.from(
     bank.flatMap((a) => a[3].split(/[，。]/)).filter((x) => x.length >= 4),
   ),
 );
-const dice = (a: number[]) => a.map((x) => "⚀⚁⚂⚃⚄⚅"[x - 1]).join("");
+const dice = (a: number[]) => a.join("｜");
 export function fresh(id: number, chosen = -1) {
   const pack = shuffle(
     range(6).flatMap((i) => range(6 - i).map((j) => [i + 1, i + j + 1])),
@@ -30,7 +31,18 @@ export function fresh(id: number, chosen = -1) {
     round: 0,
     over: "",
     log: "",
-    previous: null as null | { power: number; angle: number; distance: number },
+    playerShots: [] as ({
+      power: number;
+      angle: number;
+      distance: number;
+      wind?: number;
+    } | null)[],
+    previous: null as null | {
+      power: number;
+      angle: number;
+      distance: number;
+      wind?: number;
+    },
     score: [0, 0],
     grid: initial,
     history: [initial],
@@ -58,6 +70,9 @@ export function fresh(id: number, chosen = -1) {
     port: 0,
     time: 13,
     riverEdition: 2,
+    flowers: id === 5 && chosen !== 1 ? makeFlowers() : null,
+    riddles: id === 6 && chosen !== 1 ? riddles() : null,
+    winds: id === 3 ? winds() : [],
     events: [] as number[],
     surprises: shuffle(range(encounters.length)).slice(0, 3),
     bag: [] as string[],
@@ -127,12 +142,25 @@ export function view(g: Game) {
     );
     if (!buttons.length) buttons = ["过牌"];
   }
-  if (id === 5) {
+  if (id === 5 && g.flowers && !over) {
+    const q = g.flowers[round];
+    body = bank[q.n][3].split("，")[0] + "，……";
+    detail = "第 " + (round + 1) + " / 10 句 · 选出原诗下句";
+    buttons = q.choices;
+  } else if (id === 5) {
     body = "飞花令 · " + g.word;
     buttons = halves.filter((x) => x.includes(g.word) && !g.used.includes(x));
     detail = g.used.join(" / ");
   }
-  if (id === 6) {
+  if (id === 6 && g.riddles && !over) {
+    const q = g.riddles[round];
+    body = bank[q.index][3]
+      .split("")
+      .map((c) => (q.hidden.includes(c) && !g.used.includes(c) ? "□" : c))
+      .join("");
+    detail = "第 " + (round + 1) + " / 3 关 · 还可错 " + (6 - score[0]) + " 次";
+    buttons = q.keys.filter((x) => !g.used.includes(x));
+  } else if (id === 6 && !over) {
     body = bank[g.index][3].replace(/[一-鿿]/g, (c) =>
       g.used.includes(c) ? c : "□",
     );
@@ -189,6 +217,9 @@ export function view(g: Game) {
     score,
     body,
     detail,
+    raceBoard: id === 1 || id === 2 ? race.men : null,
+    wind: id === 3 ? (g.winds?.[Math.floor(round / 2)] ?? 0) : 0,
+    challenge: !!(g.flowers || g.riddles),
     previous: g.previous ?? null,
     dossier:
       id === 9
@@ -254,12 +285,15 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
       angle > 58
     )
       throw Error("shot");
-    g.previous = { power, angle, distance: g.distance };
-    const theta = (angle * Math.PI) / 180,
-      vy = power * Math.sin(theta),
-      error =
-        (power * Math.cos(theta) * (vy + Math.sqrt(vy * vy + 160))) / 10 -
-        g.distance;
+    const wind = g.winds?.[Math.floor(r / 2)] ?? 0;
+    g.previous = {
+      power,
+      angle,
+      distance: g.distance,
+      ...(wind ? { wind } : {}),
+    };
+    (g.playerShots ??= [])[t] = g.previous;
+    const error = flight(power, angle, wind).land - g.distance;
     const pts = Math.abs(error) <= 4 ? 3 : Math.abs(error) <= 12 ? 1 : 0;
     g.log =
       (t ? "墨" : "朱") +
@@ -287,11 +321,46 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
       g.over = l === h ? "平局" : win(Number(h < l));
     }
   }
-  if (id === 5) {
+  if (id === 5 && g.flowers) {
+    const q = g.flowers[r],
+      a = bank[q.n],
+      ok = b === a[3].split("，")[1];
+    if (ok) g.score[t]++;
+    g.log =
+      (t ? "墨" : "朱") +
+      (ok ? "答对 +1" : "答错") +
+      " · " +
+      a[1] +
+      "《" +
+      a[2] +
+      "》\n" +
+      a[3];
+    g.round++;
+    if (g.round === 10)
+      g.over =
+        g.score[0] === g.score[1]
+          ? "平局"
+          : win(Number(g.score[1] > g.score[0]));
+  } else if (id === 5) {
     g.used.push(b);
     if (!view(g).buttons.length) g.over = win(t);
   }
-  if (id === 6) {
+  if (id === 6 && g.riddles) {
+    const q = g.riddles[r],
+      a = bank[q.index];
+    g.used.push(b);
+    if (!q.hidden.includes(b)) g.score[0]++;
+    g.log = b + (q.hidden.includes(b) ? " · 猜中了" : " · 诗中没有这个字");
+    if (g.score[0] === 6)
+      g.over =
+        "本轮止步第 " + (r + 1) + " 关 · " + a[1] + "《" + a[2] + "》" + a[3];
+    else if (q.hidden.every((c) => g.used.includes(c))) {
+      g.log = a[1] + "《" + a[2] + "》 · " + a[3];
+      g.used = [];
+      g.round++;
+      if (g.round === 3) g.over = "三关全通 · 共猜错 " + g.score[0] + " 次";
+    }
+  } else if (id === 6) {
     g.used.push(b);
     const a = bank[g.index];
     if (!a[3].includes(b)) g.score[0]++;

@@ -94,6 +94,7 @@ export async function room(
     rev++;
   }
   const game = view(state);
+  if (game.id === 3) game.previous = state.playerShots?.[seat] ?? null;
   if (!ready || seat !== game.turn) {
     game.buttons = [];
     if (game.id === 4) game.detail = "";

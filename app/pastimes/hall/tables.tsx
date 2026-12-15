@@ -129,7 +129,10 @@ export function RaceTable({ short }: { short: boolean }) {
       last:
         (r.turn ? "墨" : "朱") +
         (m
-          ? name(m.from) + " → " + name(m.to) + (m.hit ? " · 击退" : "")
+          ? name(r.turn && m.from ? end - m.from : m.from) +
+            " → " +
+            name(r.turn && m.to !== end ? end - m.to : m.to) +
+            (m.hit ? " · 击退" : "")
           : "无路，停一手"),
     });
   }
@@ -144,7 +147,7 @@ export function RaceTable({ short }: { short: boolean }) {
   }, [r, moves, won]);
   return (
     <>
-      <p>{t("朱从左上顺行，墨从左下逆行。格号按朱方计。")}</p>
+      <p>{t("朱从 1 往大数走，墨从最大格往回走。")}</p>
       <div
         className="track"
         style={{ gridTemplateColumns: "repeat(" + (end - 1) / 2 + ",1fr)" }}
@@ -207,7 +210,7 @@ export function RaceTable({ short }: { short: boolean }) {
 }
 
 type Tile = number[];
-const pip = (a: Tile) => a.map((n) => "⚀⚁⚂⚃⚄⚅"[n - 1]).join("");
+const pip = (a: Tile) => a.join("｜");
 const total = (a: Tile[]) => a.flat().reduce((x, y) => x + y, 0);
 export function Bones() {
   const t = useT(),

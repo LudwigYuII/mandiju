@@ -444,3 +444,254 @@
     }
   }
 }
+.playhall [hidden] {
+  display: none !important;
+}
+.playhall {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.playhall article:focus {
+  outline: none;
+}
+.playhall .howto {
+  background: var(--wash);
+  border-radius: 6px;
+  margin: 0.5rem 0;
+}
+.playhall .howto summary {
+  padding: 0 0.8rem;
+  min-height: 44px;
+  line-height: 44px;
+  color: var(--ink);
+  font-size: 0.93rem;
+}
+.playhall .howto ol {
+  list-style: decimal;
+  padding: 0 1rem 0.9rem 2rem;
+  line-height: 1.8;
+}
+.playhall .howto li + li {
+  margin-top: 0.65rem;
+}
+.playhall .goal {
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+.playhall .breeze {
+  background: var(--wash);
+  padding: 0.45rem 0.8rem;
+  border-left: 3px solid #618879;
+  margin: 0.6rem 0;
+}
+.playhall .throw-now,
+.playhall .resume-game {
+  background: var(--ink);
+  color: var(--paper);
+  width: 100%;
+}
+.playhall input[type="range"] {
+  min-height: 44px;
+  margin: 0;
+  touch-action: pan-y;
+}
+.playhall input:not([type="range"]),
+.playhall select {
+  font-size: 16px;
+  max-width: 100%;
+}
+.playhall .tile {
+  font: 600 1rem/1.8 serif;
+  letter-spacing: 0.06em;
+}
+.playhall article[data-game="4"] .choices > div button {
+  min-width: 44px;
+}
+.playhall .track strong {
+  letter-spacing: 0;
+  line-height: 1.35;
+  min-height: 1.35em;
+}
+.playhall article[data-game="5"] > .choices:last-child button {
+  flex: 1 1 46%;
+}
+.playhall article[data-game="6"] > .choices:last-child button {
+  min-width: 44px;
+}
+.playhall .choices > button {
+  max-width: 100%;
+}
+.playhall .choices > button:disabled {
+  cursor: default;
+}
+@media (max-width: 640px) {
+  body:has(.playhall[data-playing="true"]) .station {
+    position: static;
+  }
+  .playhall {
+    margin: 0.2rem auto;
+    line-height: 1.55;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .playhall h1 {
+    margin: 0.25rem 0 0.6rem;
+    font-size: 1.6rem;
+  }
+  .playhall .tone {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    white-space: nowrap;
+  }
+  .playhall .tone select {
+    min-height: 44px;
+  }
+  .playhall .tone select,
+  .playhall button {
+    padding-inline: 0.5rem;
+  }
+  .playhall nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0.6rem;
+  }
+  .playhall nav button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.55rem 0.65rem;
+    text-align: left;
+    font-size: 1rem;
+  }
+  .playhall nav small {
+    font-size: 0.72rem;
+    color: inherit;
+    opacity: 0.85;
+    margin: 0;
+  }
+  .playhall article {
+    padding: 0;
+    border: none;
+  }
+  .playhall article > header {
+    gap: 0.3rem;
+    flex-wrap: nowrap;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--edge);
+  }
+  .playhall article > header h2 {
+    font-size: 1.18rem;
+    letter-spacing: 0.05em;
+  }
+  .playhall article > header button {
+    font-size: 0.9rem;
+  }
+  .playhall article p,
+  .playhall article label,
+  .playhall .howto {
+    margin: 0.5rem 0;
+  }
+  .playhall article blockquote {
+    margin: 0.65rem 0;
+    padding: 0.75rem;
+    font-size: 1.12rem;
+    letter-spacing: 0.05em;
+  }
+  .playhall article .receipt {
+    padding: 0.55rem 0.7rem;
+    line-height: 1.65;
+    margin: 0.5rem 0;
+  }
+  .playhall .track {
+    margin: 0.5rem 0;
+  }
+  .playhall .xq {
+    margin: 1rem auto;
+  }
+  .playhall .river button {
+    font-size: 0.78rem;
+    padding-inline: 0.16rem;
+    white-space: nowrap;
+  }
+  .playhall .choices {
+    gap: 0.4rem;
+  }
+  .playhall article[data-game="4"] .choices:has(> div > .tile) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  }
+  .playhall article[data-game="4"] .choices > div button {
+    width: 50%;
+  }
+  .playhall article[data-game="5"] > .choices:last-child button {
+    flex-basis: 100%;
+  }
+  .playhall article[data-game="6"] > .choices:last-child {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .playhall .garden .threshold {
+    padding: 0.35rem 0.5rem;
+  }
+  .playhall .garden .threshold p {
+    margin: 0.15rem 0;
+  }
+  .playhall .grounds button {
+    padding-inline: 0.3rem;
+  }
+  #play-seat {
+    scroll-margin-top: env(safe-area-inset-top, 0px);
+  }
+}
+@media (max-width: 370px) {
+  .playhall nav button {
+    justify-content: center;
+  }
+  .playhall nav small {
+    display: none;
+  }
+  .playhall .tone {
+    font-size: 0;
+  }
+  .playhall .tone select {
+    padding-inline: 0.1rem;
+  }
+  .playhall .choices {
+    gap: 0.28rem;
+  }
+  .playhall article[data-game="4"] .choices:has(> div > .tile) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.playhall .visit-port {
+  width: 100%;
+  background: var(--ink);
+  color: var(--paper);
+}
+.playhall article[hidden],
+.playhall > div[hidden] {
+  display: none !important;
+}
+.playhall .river button {
+  min-width: 44px;
+}
+@media (max-width: 640px) {
+  .playhall[data-playing="true"] {
+    min-height: 100dvh;
+  }
+  .playhall article[data-game="8"] > svg {
+    max-height: 5rem;
+  }
+  .playhall article[data-game="8"] .river {
+    margin-top: 0.6rem;
+  }
+  .playhall article[data-game="3"] > svg {
+    display: block;
+    max-height: 32dvh;
+  }
+  .playhall article[data-game="3"] label {
+    margin: 0.25rem 0;
+  }
+  .playhall article[data-game="3"] .breeze {
+    margin: 0.3rem 0;
+  }
+}
