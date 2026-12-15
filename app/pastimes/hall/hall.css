@@ -1,0 +1,183 @@
+.playhall {
+  max-width: 44rem;
+  margin: 2rem auto;
+  line-height: 1.85;
+  --edge: color-mix(in srgb, currentColor 23%, transparent);
+  --wash: #83978417;
+}
+.playhall h1 {
+  font-size: 2rem;
+  letter-spacing: 0.25em;
+  margin-top: 1rem;
+}
+.playhall h2,
+.playhall blockquote {
+  font-size: 1.35rem;
+  letter-spacing: 0.08em;
+}
+.playhall blockquote {
+  background: var(--wash);
+  padding: 1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.playhall nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.playhall small {
+  display: block;
+  font-size: 0.74rem;
+}
+.playhall button {
+  cursor: pointer;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  min-height: 44px;
+  padding: 0.4rem 0.65rem;
+  background: var(--wash);
+}
+.playhall button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.playhall button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  opacity: 1;
+}
+.playhall button:enabled:hover {
+  border-color: #b86247;
+}
+.playhall header,
+.playhall form,
+.playhall .choices {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.playhall header {
+  justify-content: space-between;
+}
+.playhall article {
+  border-top: 2px solid var(--edge);
+  padding: 1rem 0;
+}
+.playhall p,
+.playhall fieldset,
+.playhall form {
+  margin: 0.8rem 0;
+  min-width: 0;
+}
+.playhall input {
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  display: block;
+  accent-color: #984832;
+}
+.playhall label {
+  display: block;
+  margin-bottom: 1rem;
+}
+.playhall .xq {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  max-width: 28rem;
+  margin: 1rem auto;
+  background: #e6c892;
+  color: #282a20;
+  border: 3px double #855536;
+}
+.playhall .xq button {
+  min-height: 0;
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(transparent 49%, #9a7348 49% 51%, transparent 51%),
+    linear-gradient(90deg, transparent 49%, #9a7348 49% 51%, transparent 51%);
+}
+.playhall .xq button:nth-child(n + 37):nth-child(-n + 45) {
+  border-bottom: 4px double #856644;
+}
+.playhall .xq b {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 4%;
+  border: 3px double;
+  border-radius: 50%;
+  background: #ffdfa4;
+  font-size: clamp(15px, 5vw, 25px);
+  line-height: 1;
+  box-shadow: 0 2px 2px #48301870;
+}
+.playhall .xq i {
+  position: absolute;
+  background: #3b6856;
+  border-radius: 50%;
+  width: 26%;
+  height: 26%;
+  box-shadow: 0 0 0 2px white;
+}
+.playhall .xq b + i {
+  top: 0;
+  right: 0;
+}
+.playhall .xq button[data-on="true"] {
+  background: #70907a;
+}
+.playhall .red {
+  color: #a22e1e;
+}
+.playhall .track {
+  display: grid;
+  text-align: center;
+  margin: 1rem 0;
+  background: #ead7b2;
+  color: #282a20;
+}
+.playhall .track div {
+  border: 1px solid #86644166;
+  padding: 0.2rem 0;
+  font-size: 0.85rem;
+}
+.playhall strong {
+  display: block;
+  letter-spacing: -1px;
+  font-size: 0.7rem;
+  overflow-wrap: anywhere;
+  min-height: 1.2rem;
+}
+.playhall .tile {
+  display: block;
+  background: #f2dfbf;
+  color: #382f25;
+  border-radius: 4px;
+  border: 1px solid #8b694a;
+  padding: 0.15rem;
+  font: 1.65rem/1.4 sans-serif;
+  text-align: center;
+}
+@media (max-width: 540px) {
+  .playhall nav {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .playhall nav button {
+    padding: 0.3rem;
+    font-size: 0.9rem;
+  }
+  .playhall nav small {
+    display: inline;
+    margin-left: 0.35rem;
+    font-size: 0.65rem;
+  }
+}
