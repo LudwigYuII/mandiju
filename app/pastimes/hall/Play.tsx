@@ -1,0 +1,204 @@
+import { useState, useEffect, useRef } from "react";
+import { room, type Snapshot } from "./room";
+import { fresh, view, advance, type Display } from "./engine";
+import { side } from "./board";
+import { Scroll } from "./Landscape";
+import { Pot } from "./Pot";
+import { useT } from "./words";
+type Send = (i: number, p?: number, a?: number) => void;
+function Board({
+  v,
+  send,
+  active,
+}: {
+  v: Display;
+  send: Send;
+  active: boolean;
+}) {
+  const t = useT(),
+    [sel, set] = useState(-1);
+  return (
+    <div className="xq">
+      {v.grid.split("").map((c, i) => {
+        const n = v.buttons.indexOf(sel + "-" + i);
+        return (
+          <button
+            key={i}
+            disabled={!active}
+            aria-label={c + " " + i}
+            className={side(c) > 0 ? "red" : ""}
+            data-on={i === sel}
+            onClick={() => (n >= 0 ? send(n) : set(i))}
+          >
+            {c !== "." && <b>{c}</b>}
+            {n >= 0 && <i />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+function Panel({
+  v,
+  send,
+  active = true,
+}: {
+  v: Display;
+  send: Send;
+  active?: boolean;
+}) {
+  const t = useT();
+  return (
+    <>
+      {v.scene >= 0 && <Scroll place={v.scene} />}
+      {v.log && (
+        <div className="receipt" role="status">
+          {t(v.log)}
+        </div>
+      )}
+      {v.id === 7 && <p>{t("卷分 " + v.score[0] + " / 500")}</p>}
+      {v.id === 3 && <p>{t("朱 " + v.score[0] + " · 墨 " + v.score[1])}</p>}
+      {!v.over && <blockquote>{t(v.body)}</blockquote>}
+      {v.detail && <p style={{ whiteSpace: "pre-line" }}>{t(v.detail)}</p>}
+      {v.over ? (
+        <h2>{t(v.over)}</h2>
+      ) : v.id === 0 ? (
+        <Board key={v.grid} v={v} send={send} active={active} />
+      ) : v.id === 3 ? (
+        active ? (
+          <Pot target={v.distance} send={(p, a) => send(0, p, a)} />
+        ) : null
+      ) : (
+        <div className="choices">
+          {v.buttons.map((x, i) => (
+            <button key={i} disabled={!active} onClick={() => send(i)}>
+              {t(x)}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+export function Solo({ id }: { id: number }) {
+  const [g, set] = useState(() => fresh(id));
+  return <Panel v={view(g)} send={(i) => set(advance(g, i))} />;
+}
+export function Online({ id }: { id: number }) {
+  const t = useT(),
+    [s, set] = useState<Snapshot | null>(null),
+    [input, type] = useState(""),
+    [msg, say] = useState(""),
+    [busy, lock] = useState(false),
+    pending = useRef(false);
+  async function run(
+    op: "create" | "join" | "play" | "read",
+    i = -1,
+    p = 0,
+    a = 0,
+  ) {
+    if (pending.current) return;
+    pending.current = true;
+    if (op !== "read") lock(true);
+    try {
+      const next = await room(
+        op,
+        s?.code ?? input.trim().toLowerCase(),
+        i,
+        s?.rev ?? -1,
+        p,
+        a,
+      );
+      if (!next) {
+        say("请核对房间码、席位与有效期，或稍后重试。");
+        return;
+      }
+      if (next.game.id !== id) {
+        say("请切换至对应的游戏再加入。");
+        return;
+      }
+      set(next);
+      say("");
+    } catch {
+      say("连接中断，请稍后重试。");
+    } finally {
+      pending.current = false;
+      lock(false);
+    }
+  }
+  useEffect(() => {
+    if (!s || s.game.over || (s.ready && s.seat === s.game.turn)) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) void run("read");
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [s]);
+  return (
+    <>
+      <p role="status">{t(msg)}</p>
+      {!s ? (
+        <>
+          <p>
+            {t(
+              "同一游戏内，房主把房间码私下给一位朋友。先加入者落座。双方轮流操作，24 小时内凭码可回桌。",
+            )}
+          </p>
+          <button disabled={busy} onClick={() => run("create", id)}>
+            {t("开双人席")}
+          </button>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              run("join", id);
+            }}
+          >
+            <input
+              className="input"
+              placeholder={t("房间码")}
+              aria-label={t("房间码")}
+              required
+              value={input}
+              onChange={(e) => type(e.target.value)}
+            />
+            <button disabled={busy}>{t("入席 / 回桌")}</button>
+          </form>
+        </>
+      ) : (
+        <>
+          <button
+            onClick={() =>
+              navigator.clipboard?.writeText(s.code).then(
+                () => say("已复制"),
+                () => say("请手动复制"),
+              )
+            }
+          >
+            {t("复制")} · {s.code}
+          </button>
+          <p>
+            {t(
+              "你执" +
+                (s.seat ? "墨" : "朱") +
+                "　" +
+                (!s.ready
+                  ? "待客入席"
+                  : s.game.over
+                    ? "终局"
+                    : s.game.turn === s.seat
+                      ? "轮到你"
+                      : "等对方落手"),
+            )}
+          </p>
+          {s.ready && (
+            <Panel
+              key={s.rev}
+              v={s.game}
+              active={!busy && s.game.turn === s.seat}
+              send={(k, p, a) => run("play", k, p, a)}
+            />
+          )}
+        </>
+      )}
+    </>
+  );
+}

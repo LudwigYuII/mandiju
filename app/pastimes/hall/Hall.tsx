@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
 import { Chess, Bones, RaceTable } from "./tables";
-import { Ink, Flower, Puzzle } from "./verse";
+import { Solo, Online } from "./Play";
+import { Scroll } from "./Landscape";
+import { Flower, Puzzle } from "./verse";
 import { Pot } from "./Pot";
 import { useT } from "./words";
 import "./hall.css";
@@ -44,18 +46,44 @@ const games = [
   [
     "辨墨",
     "读句识人",
-    "每卷五题。时代五分、作者八分、笔法七分，分别计分。选择最贴合引句的笔法，交卷后看题解。满分一百，仅本局可见。",
+    "每题只猜作者。命中 100 分，否则按时代分段距离 0、1、2、3、更远分别得 30、22、14、7、0 分，共同笔法每项 12 分，题材每项 8 分。标签是游戏归纳。五题取均分。",
+  ],
+  [
+    "千里江山",
+    "江上七渡",
+    "十刻行舟，每次换岸用一刻，到岸后可探访。往归浦题卷收束旅程。试着集齐渔灯、石刻与云台印，解开四种结局。",
+  ],
+  [
+    "墨案",
+    "信中有疑",
+    "随机开一卷。先查三处，再作两次推断。证据不够可以继续查阅，三次误判后揭晓。",
   ],
 ];
 export default function Hall() {
   const t = useT(),
+    [online, toggle] = useState(false),
     [id, choose] = useState(-1),
     [round, reset] = useState(0);
   return (
     <section className="playhall">
       <a href="/pastimes">← {t("雅戏")}</a>
       <h1>{t("雅戏馆")}</h1>
-      <p>{t("本机游玩 · 切换或离开即散局")}</p>
+      <Scroll />
+      <div className="choices">
+        <button aria-pressed={!online} onClick={() => toggle(false)}>
+          {t("单机")}
+        </button>
+        <button aria-pressed={online} onClick={() => toggle(true)}>
+          {t("双人联机")}
+        </button>
+      </div>
+      <p>
+        {t(
+          online
+            ? "前六席对战 · 后四席合作 · 离开前请保存房间码"
+            : "单机切换或离开即散局",
+        )}
+      </p>
       <nav>
         {games.map(([name, subtitle], i) => (
           <button key={name} aria-pressed={id === i} onClick={() => choose(i)}>
@@ -65,13 +93,31 @@ export default function Hall() {
         ))}
       </nav>
       {id >= 0 && (
-        <article key={id + "-" + round}>
+        <article key={id + "-" + round + online}>
           <header>
             <h2>{t(games[id][0])}</h2>
-            <button onClick={() => reset(round + 1)}>{t("重开")}</button>
+            <button onClick={() => reset(round + 1)}>
+              {t(online ? "离桌" : "重开")}
+            </button>
           </header>
-          <p>{t(games[id][2])}</p>
-          {
+          <p>
+            {t(
+              online && id === 5
+                ? "轮流选择含令字的诗句，最后出句者胜。"
+                : online && id === 6
+                  ? "轮流猜字，共享六次失误机会。"
+                  : online && id === 0
+                    ? "朱先墨后。将死或困毙获胜，重复三次或二百手和棋。"
+                    : online && id === 3
+                      ? "每人五投，同轮同距。距壶心四格内三分，十二格内一分。"
+                      : games[id][2],
+            )}
+          </p>
+          {online ? (
+            <Online id={id} />
+          ) : id >= 7 ? (
+            <Solo id={id} />
+          ) : (
             [
               <Chess key="c" />,
               <RaceTable key="l" short={false} />,
@@ -80,9 +126,8 @@ export default function Hall() {
               <Bones key="b" />,
               <Flower key="f" />,
               <Puzzle key="q" />,
-              <Ink key="i" />,
             ][id]
-          }
+          )}
         </article>
       )}
     </section>

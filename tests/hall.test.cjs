@@ -51,3 +51,53 @@ test("Six sticks exact finish and no friendly stacks", () => {
   assert.equal(options(r, false).length, 0);
   assert(options({ ...r, dice: [1] }, false).some((x) => x.to === 17));
 });
+const { bank, poets, grade } = require("../app/pastimes/hall/canon.ts");
+const { fresh, advance, view } = require("../app/pastimes/hall/engine.ts");
+test("Ink author proximity is bounded and symmetric", () => {
+  assert.ok(bank.length >= 120);
+  for (const row of bank) assert.equal(grade(row[1], row[1]).points, 100);
+  for (const [a] of poets)
+    for (const [b] of poets) {
+      const s = grade(a, b);
+      assert.equal(s.points, grade(b, a).points);
+      assert.equal(s.points === 100, a === b);
+    }
+  assert.ok(grade("王维", "孟浩然").points > grade("王维", "曹操").points);
+});
+test("All ten tables accept a first move without mutating the prior state", () => {
+  for (let i = 0; i < 10; i++) {
+    const g = fresh(i),
+      original = structuredClone(g);
+    const next = advance(g, 0, 46, 45);
+    assert.deepEqual(g, original);
+    assert.notDeepEqual(next, g);
+    assert.ok(view(next).log);
+  }
+});
+test("River full ending and three mysteries are reachable", () => {
+  let g = fresh(8);
+  for (const label of [
+    "捎信",
+    "往石渡",
+    "拾印",
+    "往松寺",
+    "叩钟",
+    "往荷汀",
+    "交信",
+    "往雾峡",
+    "举灯",
+    "往云台",
+    "合印补图",
+    "往归浦",
+    "题卷",
+  ])
+    g = advance(g, view(g).buttons.indexOf(label));
+  assert.match(g.over, /全卷/);
+  const { cases } = require("../app/pastimes/hall/stories.ts");
+  for (const [story, c] of cases.entries()) {
+    let a = { ...fresh(9), story };
+    for (let i = 0; i < 5; i++) a = advance(a, 0);
+    for (const q of c.questions) a = advance(a, view(a).buttons.indexOf(q[1]));
+    assert.equal(a.over, c.end);
+  }
+});

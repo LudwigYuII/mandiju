@@ -181,3 +181,30 @@
     font-size: 0.65rem;
   }
 }
+.playhall > svg {
+  margin: 1rem 0 1.2rem;
+  border-radius: 3px;
+}
+.playhall .receipt {
+  white-space: pre-line;
+  line-height: 2;
+  padding: 0.85rem 1rem;
+  border-inline-start: 3px solid #a34431;
+  background: var(--wash);
+  margin: 1rem 0;
+  font-size: 0.94rem;
+}
+.playhall .xq button:disabled {
+  opacity: 1;
+}
+.playhall nav {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.playhall nav button {
+  padding-inline: 0.1rem;
+}
+@media (max-width: 590px) {
+  .playhall nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

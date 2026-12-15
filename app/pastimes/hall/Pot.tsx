@@ -1,14 +1,22 @@
 import { useState, useEffect } from "react";
 import { pick, range } from "./board";
 import { useT } from "./words";
-export function Pot() {
+import { Bronze } from "./Landscape";
+export function Pot({
+  target,
+  send,
+}: {
+  target?: number;
+  send?: (p: number, a: number) => void;
+}) {
   const t = useT(),
-    [distance, set] = useState(() => pick(range(101)) + 155),
+    [local, set] = useState(() => pick(range(101)) + 155),
     [angle, tilt] = useState(48),
     [power, push] = useState(47),
     [shots, save] = useState<number[]>([]),
     [f, frame] = useState(-1),
     [msg, say] = useState("");
+  const distance = target ?? local;
   const theta = (angle * Math.PI) / 180,
     vx = power * Math.cos(theta),
     vy = power * Math.sin(theta),
@@ -28,6 +36,11 @@ export function Pot() {
       }
       const error = land - distance,
         score = Math.abs(error) <= 4 ? 3 : Math.abs(error) <= 12 ? 1 : 0;
+      if (send) {
+        frame(-1);
+        send(power, angle);
+        return;
+      }
       save([...shots, score]);
       say(
         score
@@ -63,9 +76,7 @@ export function Pot() {
         />
         <path d="M0 193H340" stroke="currentColor" />
         <g transform={"translate(" + (distance + 25) + " 157)"} fill="#86563c">
-          <path d="M-12 0H12L8 14Q23 27 10 36H-10Q-23 27 -8 14Z" />
-          <ellipse rx="12" ry="3" fill="#39291b" />
-          <path d="M-13 24H13" stroke="#eac98c" strokeWidth="4" />
+          <Bronze />{" "}
         </g>
         <g
           transform={
@@ -84,14 +95,16 @@ export function Pot() {
       </svg>
       <p role="status">
         {t(
-          "壶距 " +
-            distance +
-            " 格 · 已投 " +
-            shots.length +
-            " / 5 · 得 " +
-            shots.reduce((a, b) => a + b, 0) +
-            " 分　" +
-            msg,
+          target
+            ? "壶距 " + target + " 格"
+            : "壶距 " +
+                distance +
+                " 格 · 已投 " +
+                shots.length +
+                " / 5 · 得 " +
+                shots.reduce((a, b) => a + b, 0) +
+                " 分　" +
+                msg,
         )}
       </p>
       {shots.length < 5 && (
