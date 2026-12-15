@@ -1,3 +1,4 @@
+import StudyScene from "./StudyScene";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db, waitDb } from "@/lib/db";
@@ -176,6 +177,7 @@ export default async function StudyPage({
         <h2 className="text-xl">
           <UiText text="内斋" />
         </h2>
+        {enter && <StudyScene/>}
         {enter ? (
           <p className="whitespace-pre-wrap break-words leading-loose">
             {inner?.inner_note ? (
@@ -288,3 +290,4 @@ export default async function StudyPage({
     </div>
   );
 }
+

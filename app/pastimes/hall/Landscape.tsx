@@ -74,11 +74,21 @@ export const Scroll = memo(function Scroll({ place = 0 }: { place?: number }) {
     "#cad6d9",
     "#e6c8a4",
     "#f0b88e",
+    "#e6c192",
+    "#d4cdba",
+    "#99bdba",
+    "#efa983",
+    "#596680",
   ][place];
   return (
     <svg role="img" aria-label="江山行舟" viewBox="0 0 720 228" width="100%">
       <rect width="720" height="228" fill={fog} />
-      <circle cx={560 - 60 * place} cy={45 + place * 5} r="23" fill="#c95339" />
+      <circle
+        cx={560 - 60 * (place % 7)}
+        cy={45 + place * 5}
+        r="23"
+        fill={place === 11 ? "#fff5ce" : "#c95339"}
+      />
       {["#9aaea4", "#578781", "#1e5653"].map((color, k) => {
         const y = range(181).map((i) =>
           Math.round(
@@ -132,7 +142,10 @@ export const Scroll = memo(function Scroll({ place = 0 }: { place?: number }) {
           opacity=".7"
         />
       ))}
-      <g transform={"translate(" + (85 + place * 86) + " 194)"} fill="#342d26">
+      <g
+        transform={"translate(" + (85 + (place % 7) * 86) + " 194)"}
+        fill="#342d26"
+      >
         <path d="M-36 -6Q-6 2 36 -6L25 1H-24Z M-16 -3Q-14 -23 6 -14L12 -3Z" />
         <circle cx="19" cy="-19" r="3" />
         <path d="M19 -18l-5 13h9Z" />

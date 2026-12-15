@@ -1,4 +1,4 @@
-import { ports, cases } from "./stories";
+import { ports, cases, encounters } from "./stories";
 import { useT } from "./words";
 import type { Display } from "./engine";
 export function Volumes({
@@ -46,9 +46,29 @@ export function Journey({
   send: (k: number) => void;
 }) {
   const t = useT();
+  const locations = v.expanded
+    ? [
+        [13, 17],
+        [38, 12],
+        [62, 18],
+        [14, 48],
+        [39, 53],
+        [63, 48],
+        [87, 84],
+        [87, 15],
+        [87, 49],
+        [12, 83],
+        [38, 86],
+        [62, 80],
+      ]
+    : pos;
   return (
     <>
-      <div className="river" aria-label={t("七渡航图")}>
+      <div
+        className="river"
+        style={{ height: v.expanded ? "15rem" : undefined }}
+        aria-label={t(v.expanded ? "十二渡航图" : "七渡航图")}
+      >
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="none"
@@ -61,14 +81,14 @@ export function Journey({
             fill="none"
           />
           <polyline
-            points={v.route.map((i) => pos[i].join(",")).join(" ")}
+            points={v.route.map((i) => locations[i].join(",")).join(" ")}
             stroke="#b77352"
             strokeWidth=".85"
             strokeDasharray="2 1"
             fill="none"
           />
         </svg>
-        {ports.map(([name, , , , token], i) => {
+        {ports.slice(0, locations.length).map(([name, , , , token], i) => {
           const k = v.buttons.indexOf("往" + name);
           return (
             <button
@@ -76,7 +96,10 @@ export function Journey({
               disabled={!active || k < 0}
               aria-current={i === v.scene ? "location" : undefined}
               onClick={() => send(k)}
-              style={{ left: pos[i][0] + "%", top: pos[i][1] + "%" }}
+              style={{
+                left: locations[i][0] + "%",
+                top: locations[i][1] + "%",
+              }}
             >
               {t(name)}
               {v.bag.includes(token) ? " ✓" : ""}
@@ -88,6 +111,9 @@ export function Journey({
       <details open={!!v.over}>
         <summary>{t("舟行录")}</summary>
         <p>{t(v.route.map((i) => ports[i][0]).join(" → "))}</p>
+        {v.events.map((i) => (
+          <p key={i}>{t(encounters[i].join(" · "))}</p>
+        ))}
         {v.bag.map((item) => {
           const p = ports.find((a) => a[4] === item)!;
           return <p key={item}>{t(p[0] + " · " + p[3])}</p>;

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Chess, Bones, RaceTable } from "./tables";
 import { Solo, Online } from "./Play";
-import { Scroll } from "./Landscape";
+import { Garden, useSound } from "./Garden";
 import { Flower, Puzzle } from "./verse";
 import { Pot } from "./Pot";
 import { useT } from "./words";
@@ -50,8 +50,8 @@ const games = [
   ],
   [
     "千里江山",
-    "江上七渡",
-    "十刻行舟，每次换岸用一刻，到岸后可探访。往归浦题卷收束旅程。试着集齐渔灯、石刻与云台印，解开四种结局。",
+    "江上十二渡",
+    "每次换岸用一刻。新航线含十二渡、七种题卷结局。可从纸坊或芦湾启程，最后到归浦题卷。旧局仍走七渡。",
   ],
   [
     "墨案",
@@ -64,11 +64,28 @@ export default function Hall() {
     [online, toggle] = useState(false),
     [id, choose] = useState(-1),
     [round, reset] = useState(0);
+  const sound = useSound();
+  function enter(n: number) {
+    choose(n);
+    requestAnimationFrame(() =>
+      document.getElementById("play-seat")?.focus({ preventScroll: false }),
+    );
+  }
   return (
-    <section className="playhall">
+    <section
+      className="playhall"
+      onClickCapture={(e) => {
+        const el = (e.target as Element).closest("button");
+        if (el?.closest("article")) {
+          if (el.closest(".xq")) {
+            if (el.querySelector("i")) sound.play(true);
+          } else sound.play(false);
+        }
+      }}
+    >
       <a href="/pastimes">← {t("雅戏")}</a>
       <h1>{t("雅戏馆")}</h1>
-      <Scroll />
+      <Garden games={games} open={enter} />
       <div className="choices">
         <button aria-pressed={!online} onClick={() => toggle(false)}>
           {t("单机")}
@@ -76,6 +93,20 @@ export default function Hall() {
         <button aria-pressed={online} onClick={() => toggle(true)}>
           {t("双人联机")}
         </button>
+        <label className="tone">
+          {t("声音")}{" "}
+          <select
+            value={sound.mode}
+            onChange={(e) => sound.change(Number(e.target.value))}
+          >
+            {sound.mode === -1 && <option value={-1}>{t("不可用")}</option>}
+            {["静音", "仅音效", "流水", "听雨"].map((a, i) => (
+              <option key={a} value={i}>
+                {t(a)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <p>
         {t(
@@ -86,14 +117,14 @@ export default function Hall() {
       </p>
       <nav>
         {games.map(([name, subtitle], i) => (
-          <button key={name} aria-pressed={id === i} onClick={() => choose(i)}>
+          <button key={name} aria-pressed={id === i} onClick={() => enter(i)}>
             {t(name)}
             <small>{t(subtitle)}</small>
           </button>
         ))}
       </nav>
       {id >= 0 && (
-        <article key={id + "-" + round + online}>
+        <article id="play-seat" tabIndex={-1} key={id + "-" + round + online}>
           <header>
             <h2>{t(games[id][0])}</h2>
             <button onClick={() => reset(round + 1)}>

@@ -115,6 +115,11 @@ test("Ink review records completed answers only, including both players", () => 
 test("Voyage traces revisits and remains compatible with previous rooms", () => {
   let g = fresh(8);
   delete g.route;
+  delete g.riverEdition;
+  delete g.events;
+  delete g.surprises;
+  g.time = 10;
+  assert.equal(view(g).buttons.includes("往纸坊"), false);
   g = advance(g, view(g).buttons.indexOf("往松寺"));
   g = advance(g, view(g).buttons.indexOf("往芦湾"));
   assert.deepEqual(view(g).route, [0, 2, 0]);
@@ -150,4 +155,44 @@ test("Each throw keeps its original distance for the next turn", () => {
   assert.deepEqual(view(g).previous, { power: 44, angle: 50, distance });
   g = advance(g, 0, 48, 47);
   assert.deepEqual(view(g).previous, { power: 48, angle: 47, distance });
+});
+test("Twelve crossings, independent side quests and a shared log", () => {
+  const old = [
+    "捎信",
+    "往石渡",
+    "拾印",
+    "往松寺",
+    "叩钟",
+    "往荷汀",
+    "交信",
+    "往雾峡",
+    "举灯",
+    "往云台",
+    "合印补图",
+  ];
+  const stage = [
+    "往纸坊",
+    "补纸鸢",
+    "往碑林",
+    "拓曲谱",
+    "往泉眼",
+    "合奏",
+    "往梨园",
+    "递还合谱",
+  ];
+  const stars = ["往星洲", "点星灯"];
+  for (const [path, title] of [
+    [stage, "双声卷"],
+    [["捎信", "往荷汀", "交信", ...stars], "星夜卷"],
+    [[...old, ...stage, ...stars], "合卷"],
+  ]) {
+    let g = fresh(8);
+    for (const name of [...path, "往归浦", "题卷"]) {
+      const buttons = view(g).buttons;
+      assert.ok(buttons.includes(name), name);
+      g = advance(g, buttons.indexOf(name));
+    }
+    assert.ok(g.over.startsWith(title));
+    if (title === "合卷") assert.equal(new Set(view(g).events).size, 3);
+  }
 });

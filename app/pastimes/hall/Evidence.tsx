@@ -1,3 +1,4 @@
+import { Folio } from "./Folio";
 import { useState } from "react";
 import { useT } from "./words";
 import { cases } from "./stories";
@@ -96,6 +97,7 @@ export function Evidence({
       </div>
       {seen.length > 0 && (
         <>
+          <Folio story={story} seen={seen} />
           <div className="evidence">
             {chosen.map((i) => {
               const [name, body] = cases[story].clues[i].split("｜");
