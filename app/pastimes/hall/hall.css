@@ -324,3 +324,123 @@
   border-inline-start: 2px solid #a77347;
   background: var(--wash);
 }
+.playhall .grounds {
+  position: relative;
+  aspect-ratio: 2;
+  background: #b8ad83 var(--garden-art) center/cover;
+  border-radius: 5px 5px 0 0;
+  box-shadow: inset 0 0 0 1px #51381e44;
+}
+.playhall .grounds button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 44px;
+  white-space: nowrap;
+  background: #1d372ff2;
+  border: 3px double #e4c58b;
+  color: #fff1ca;
+  box-shadow: 0 3px 12px #2518047a;
+  letter-spacing: 0.12em;
+  font-size: clamp(13px, 2vw, 16px);
+}
+.playhall .grounds button[aria-pressed="true"] {
+  background: #893d2a;
+  color: #fff1ca;
+}
+.playhall .threshold {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--wash);
+  margin-bottom: 1rem;
+}
+.playhall .threshold p {
+  margin: 0.3rem auto 0.3rem 0;
+  font-size: 0.9rem;
+}
+.playhall .tone {
+  margin: 0 0 0 auto;
+  font-size: 0.85rem;
+}
+.playhall .tone select {
+  padding: 0.5rem 0.3rem;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  border-radius: 4px;
+}
+#play-seat {
+  scroll-margin-top: 5rem;
+}
+@media (max-width: 460px) {
+  .playhall .grounds button {
+    padding: 0 0.32rem;
+    letter-spacing: 0;
+  }
+  .playhall .threshold p {
+    width: 100%;
+  }
+}
+.playhall .inspect {
+  margin-top: 0.8rem;
+}
+.playhall dialog.folio {
+  margin: auto;
+  width: min(92vw, 30rem);
+  padding: 1rem;
+  max-height: 90dvh;
+  overflow: auto;
+  background: #f6edd6;
+  color: #392d22;
+  border: 5px double #997345;
+  box-shadow: 0 12px 36px #0005;
+}
+.playhall dialog.folio::backdrop {
+  background: #1b2523b8;
+}
+.playhall .folio footer,
+.playhall .ticket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.playhall .folio .sheet {
+  border-block: 1px solid #936b41;
+  margin: 1rem 0;
+  padding: 0.7rem 0;
+  min-height: 13rem;
+}
+.playhall .sheet h3 {
+  margin-top: 0;
+  letter-spacing: 0.2em;
+}
+.playhall .folio td {
+  border: 1px solid #a789635e;
+  padding: 0.4em;
+}
+.playhall .ticket {
+  border-block: 2px dashed #886343;
+  padding: 1rem;
+}
+.playhall .ticket em {
+  font-style: normal;
+  font-size: 1.65rem;
+  padding: 0 0.4em;
+  border: 4px double #953e2c;
+  color: #953e2c;
+  transform: rotate(-7deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playhall .folio .sheet {
+    animation: unfold 0.22s ease;
+    transform-origin: left center;
+  }
+  @keyframes unfold {
+    from {
+      opacity: 0.4;
+      transform: perspective(600px) rotateY(18deg);
+    }
+  }
+}

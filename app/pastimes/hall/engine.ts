@@ -11,7 +11,7 @@ import {
   check,
 } from "./board";
 import { poets, bank, grade } from "./canon";
-import { cases, ports } from "./stories";
+import { cases, ports, encounters } from "./stories";
 const halves = Array.from(
   new Set(
     bank.flatMap((a) => a[3].split(/[，。]/)).filter((x) => x.length >= 4),
@@ -56,7 +56,10 @@ export function fresh(id: number, chosen = -1) {
         ]),
       })),
     port: 0,
-    time: 10,
+    time: 13,
+    riverEdition: 2,
+    events: [] as number[],
+    surprises: shuffle(range(encounters.length)).slice(0, 3),
     bag: [] as string[],
     story:
       Number.isInteger(chosen) && chosen >= 0 && chosen < cases.length
@@ -149,9 +152,13 @@ export function view(g: Game) {
     detail = p[1] + "\n行囊：" + (bag.join("、") || "空");
     buttons = !time
       ? []
-      : ports.map((a) => "往" + a[0]).filter((_, i) => i !== port);
+      : ports
+          .slice(0, g.riverEdition === 2 ? ports.length : 7)
+          .map((a) => "往" + a[0])
+          .filter((_, i) => i !== port);
     if (
       !bag.includes(p[4]) &&
+      (port < 8 || bag.includes(["皮纸", "拓谱", "合谱", "渔灯"][port - 8])) &&
       (![3, 4, 5].includes(port) ||
         (port === 3
           ? bag.includes("青笺")
@@ -195,6 +202,8 @@ export function view(g: Game) {
           }
         : null,
     review: id === 7 ? (g.review ?? []) : [],
+    expanded: id === 8 && g.riverEdition === 2,
+    events: id === 8 ? (g.events ?? []) : [],
     route: id === 8 ? (g.route ?? [port]) : [],
     bag: id === 8 ? bag : [],
     buttons: over ? [] : buttons,
@@ -338,18 +347,32 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
       g.log = p[3];
       if (g.port === 6)
         g.over =
-          g.bag.includes("云台印") && g.bag.includes("石刻")
-            ? "全卷 · 灯照千峰"
-            : g.bag.includes("云台印")
-              ? "云台卷 · 半印成山"
-              : g.bag.includes("渔灯")
-                ? "渔灯卷 · 故人有信"
-                : "小卷 · 一苇归航";
+          g.bag.includes("戏帕") &&
+          g.bag.includes("星图") &&
+          g.bag.includes("云台印") &&
+          g.bag.includes("石刻")
+            ? "合卷 · 星河照戏台"
+            : g.bag.includes("戏帕")
+              ? "双声卷 · 姐妹重逢"
+              : g.bag.includes("星图")
+                ? "星夜卷 · 北斗入江"
+                : g.bag.includes("云台印") && g.bag.includes("石刻")
+                  ? "全卷 · 灯照千峰"
+                  : g.bag.includes("云台印")
+                    ? "云台卷 · 半印成山"
+                    : g.bag.includes("渔灯")
+                      ? "渔灯卷 · 故人有信"
+                      : "小卷 · 一苇归航";
     } else {
       g.route ??= [g.port];
       g.port = ports.findIndex((a) => "往" + a[0] === b);
       g.route.push(g.port);
       g.time--;
+      if (g.riverEdition === 2 && [11, 8, 5].includes(g.time)) {
+        const surprise = g.surprises[g.events.length];
+        g.events.push(surprise);
+        g.log += " · " + encounters[surprise].join("　");
+      }
       if (!g.time && g.port !== 6)
         g.over = "暮色合拢，舟宿" + ports[g.port][0] + "。未及题卷。";
     }
