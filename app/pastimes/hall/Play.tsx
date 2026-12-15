@@ -1,3 +1,5 @@
+import { BoardArt } from "./BoardArt";
+import { Evidence } from "./Evidence";
 import { useState, useEffect, useRef } from "react";
 import { Journey, Volumes } from "./Journey";
 import { room, recentRooms, type Snapshot } from "./room";
@@ -20,6 +22,7 @@ function Board({
     [sel, set] = useState(-1);
   return (
     <div className="xq">
+      <BoardArt />
       {v.grid.split("").map((c, i) => {
         const n = v.buttons.indexOf(sel + "-" + i);
         return (
@@ -71,14 +74,28 @@ function Panel({
       {v.id === 3 && <p>{t("朱 " + v.score[0] + " · 墨 " + v.score[1])}</p>}
       {!v.over && <blockquote>{t(v.body)}</blockquote>}
       {v.detail && <p style={{ whiteSpace: "pre-line" }}>{t(v.detail)}</p>}
+      {v.dossier && (
+        <Evidence
+          key={v.dossier.story}
+          dossier={v.dossier}
+          buttons={v.buttons}
+          send={send}
+          active={active}
+          ended={!!v.over}
+        />
+      )}
       {v.id === 8 && <Journey v={v} active={active} send={send} />}
       {v.over ? (
         <h2>{t(v.over)}</h2>
-      ) : v.id === 0 ? (
+      ) : v.id === 9 ? null : v.id === 0 ? (
         <Board key={v.grid} v={v} send={send} active={active} />
       ) : v.id === 3 ? (
         active ? (
-          <Pot target={v.distance} send={(p, a) => send(0, p, a)} />
+          <Pot
+            previous={v.previous}
+            target={v.distance}
+            send={(p, a) => send(0, p, a)}
+          />
         ) : null
       ) : (
         <div className="choices">
@@ -258,7 +275,7 @@ export function Online({ id }: { id: number }) {
           </p>
           {s.ready && (
             <Panel
-              key={s.rev}
+              key={id === 9 ? s.code : s.rev}
               v={s.game}
               active={!busy && s.game.turn === s.seat}
               send={(k, p, a) => run("play", k, p, a)}

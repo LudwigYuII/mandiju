@@ -74,7 +74,7 @@ test("All ten tables accept a first move without mutating the prior state", () =
     assert.ok(view(next).log);
   }
 });
-test("River full ending and six mysteries are reachable", () => {
+test("River full ending and eight mysteries are reachable", () => {
   let g = fresh(8);
   for (const label of [
     "捎信",
@@ -125,4 +125,29 @@ test("Arriving at the final port on the tenth crossing still permits signing", (
   const docked = advance(g, view(g).buttons.indexOf("往归浦"));
   assert.deepEqual(view(docked).buttons, ["题卷"]);
   assert.match(advance(docked, 0).over, /归航/);
+});
+test("Case questions wait for three discoveries and viewing never consumes a turn", () => {
+  const { cases } = require("../app/pastimes/hall/stories.ts");
+  assert.equal(cases.length, 8);
+  for (let i = 0; i < cases.length; i++) {
+    let g = fresh(9, i);
+    for (let n = 0; n < 3; n++) {
+      const snapshot = structuredClone(g);
+      assert.equal(view(g).dossier.question, "");
+      assert.equal(view(g).dossier.seen.length, n);
+      assert.deepEqual(g, snapshot);
+      g = advance(g, 0);
+    }
+    assert.equal(view(g).dossier.question, cases[i].questions[0][0]);
+    assert.deepEqual(view(g).dossier.seen, [0, 1, 2]);
+  }
+});
+test("Each throw keeps its original distance for the next turn", () => {
+  let g = fresh(3),
+    distance = g.distance;
+  assert.equal(view(g).previous, null);
+  g = advance(g, 0, 44, 50);
+  assert.deepEqual(view(g).previous, { power: 44, angle: 50, distance });
+  g = advance(g, 0, 48, 47);
+  assert.deepEqual(view(g).previous, { power: 48, angle: 47, distance });
 });
