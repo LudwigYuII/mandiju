@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node tools/canghai.mjs && next build",
     "start": "next start",
     "test": "node --require tsx/cjs --test tests/*.test.cjs",
     "typecheck": "tsc --noEmit",
@@ -48,3 +48,4 @@
     }
   }
 }
+

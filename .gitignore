@@ -9,3 +9,5 @@ public/uploads
 deploy-*.txt
 android
 vapid-keys.txt
+
+.canghai/
