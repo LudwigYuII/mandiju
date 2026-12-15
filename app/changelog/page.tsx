@@ -3,6 +3,10 @@ import { UiText } from "@/components/UiText";
 import Reveal from "@/components/Reveal";
 
 const LOG: { v: string; date: string; items: string[] }[] = [
+  {v:"v3.6 · 八席",date:"2026-12-15",items:[
+    "雅戏馆新增象棋、六博演绎、短局双陆、投壶和骨牌。",
+    "飞花令、诗词迷局与辨墨同开。辨墨分时代、作者与笔法计分，附逐题解说。本版均为本机游玩。",
+  ]},
   {v:"v3.5 · 舒卷",date:"2026-12-14",items:[
     "读普通信件和作品时，可选三档字号，也可加宽行距。浏览器会记住这些设置。",
     "直排长文从最右一列读起，向左翻阅。",
@@ -251,3 +255,4 @@ export default function ChangelogPage() {
     </div>
   );
 }
+
