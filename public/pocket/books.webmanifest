@@ -1,0 +1,13 @@
+{
+  "name": "慢递局 · 随身书卷",
+  "short_name": "随身书卷",
+  "id": "/pocket/read.html",
+  "start_url": "/pocket/read.html",
+  "scope": "/pocket/",
+  "display": "standalone",
+  "theme_color": "#f7f4ec",
+  "background_color": "#f7f4ec",
+  "icons": [
+    { "src": "/assets/logo/A0.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

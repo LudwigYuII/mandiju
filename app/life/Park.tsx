@@ -32,6 +32,7 @@ export default function Park({
       25,
       [
         ["文渊阁", "/fengya?tab=read"],
+        ["随身书卷", "/pocket/read.html"],
         ["古籍", "/fengya?tab=books"],
         ["翰墨台", "/fengya?tab=write"],
       ],
@@ -41,6 +42,7 @@ export default function Park({
       81,
       51,
       [
+        ["曲水流觞", "/lanting"],
         ["赴雅集", "/gatherings"],
         ["设一席", "/gatherings/new"],
         ["唱和", "/literature"],
@@ -76,7 +78,40 @@ export default function Park({
         ["制印题画", "/life"],
       ],
     ],
+    [
+      "听雨廊",
+      49,
+      55,
+      [
+        ["听雨焚香", "/life?tab=scent"],
+        ["共读", "/reading"],
+        ["读季刊", "/journal"],
+      ],
+    ],
+    [
+      "印舍",
+      49,
+      85,
+      [
+        ["制印题画", "/life"],
+        ["写花笺", "/flower-paper"],
+        ["邮票册", "/stamps"],
+      ],
+    ],
   ];
+  const [walk, roam] = useState(false);
+  const [pos, move] = useState([50, 50]);
+  function go(x: number, y: number) {
+    x = Math.max(3, Math.min(97, x));
+    y = Math.max(4, Math.min(96, y));
+    move([x, y]);
+    const distance = sites.map(([, a, b]) => Math.hypot(a - x, (b - y) / 2));
+    open(
+      Math.min(...distance) <= 13
+        ? distance.indexOf(Math.min(...distance))
+        : -1,
+    );
+  }
   useEffect(() => {
     const tick = () => time(new Date().getHours());
     tick();
@@ -94,6 +129,15 @@ export default function Park({
   return (
     <section className="park60">
       <div className="bar60">
+        <button
+          aria-pressed={walk}
+          onClick={() => {
+            roam(!walk);
+            if (!walk) go(pos[0], pos[1]);
+          }}
+        >
+          {t(walk ? "结束漫游" : "自由漫游")}
+        </button>
         <strong>{t("园中 · " + light)}</strong>
         <select
           aria-label={t("四季")}
@@ -131,6 +175,29 @@ export default function Park({
       </div>
       <div
         ref={scene}
+        tabIndex={walk ? 0 : undefined}
+        aria-label={walk ? t("点园中空地或按方向键移动") : undefined}
+        onKeyDown={(e) => {
+          if (!walk) return;
+          const delta: Record<string, number[]> = {
+            ArrowLeft: [-4, 0],
+            ArrowRight: [4, 0],
+            ArrowUp: [0, -7],
+            ArrowDown: [0, 7],
+          };
+          if (delta[e.key]) {
+            e.preventDefault();
+            go(pos[0] + delta[e.key][0], pos[1] + delta[e.key][1]);
+          }
+        }}
+        onClick={(e) => {
+          if (!walk || e.target !== e.currentTarget) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          go(
+            (100 * (e.clientX - r.left)) / r.width,
+            (100 * (e.clientY - r.top)) / r.height,
+          );
+        }}
         data-still={still}
         className="view60"
         onPointerMove={(e) => {
@@ -202,12 +269,32 @@ export default function Park({
             ))}
           </>
         )}
+        {walk && (
+          <span
+            aria-hidden
+            style={{
+              position: "absolute",
+              zIndex: 3,
+              left: pos[0] + "%",
+              top: pos[1] + "%",
+              transform: "translate(-50%,-50%)",
+              borderRadius: "50%",
+              width: 18,
+              height: 18,
+              background: "#a0422d",
+              border: "3px solid #fff4cf",
+              boxShadow: "0 0 0 5px #fff7df66",
+              pointerEvents: "none",
+              transition: still ? "none" : "left .45s,top .45s",
+            }}
+          />
+        )}
         {sites.map(([s, x, y], i) => (
           <button
             key={s}
             style={{ left: x + "%", top: y + "%" }}
             aria-expanded={active === i}
-            onClick={() => open(active === i ? -1 : i)}
+            onClick={() => (walk ? go(x, y) : open(active === i ? -1 : i))}
           >
             {t(s)}
           </button>
@@ -215,7 +302,11 @@ export default function Park({
       </div>
       <div className="bar60" aria-live="polite">
         {active < 0 ? (
-          <small>{t("点画中地名入园")}</small>
+          <small>
+            {t(
+              walk ? "点空地或按方向键游园，靠近地名可入内" : "点画中地名入园",
+            )}
+          </small>
         ) : (
           <strong>{t(sites[active][0])}</strong>
         )}

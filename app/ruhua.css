@@ -238,3 +238,12 @@ body .folio .scroll-art h1 {
 .room60 {
   min-width: 0;
 }
+@media(max-width:640px){
+ .park60 .view60{min-height:268px}
+ .view60 .art60{background-size:cover}
+ .park60 .bar60 :is(button,select,a){min-height:44px;display:inline-flex;align-items:center}
+ .station-bar .directory button{min-height:44px}
+ main .page-width{min-width:0;overflow-wrap:anywhere}
+ main :is(textarea,input:not([type=checkbox]):not([type=radio]),select){max-width:100%}
+ main form{min-width:0}
+}
