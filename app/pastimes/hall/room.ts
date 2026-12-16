@@ -26,7 +26,8 @@ export async function room(
   angle = 0,
   chosen = -1,
   together = false,
-): Promise<Snapshot | null> {
+): Promise<Snapshot | null | "unchanged"> {
+  if (!["create", "join", "read", "play"].includes(op)) return null;
   await waitDb();
   const me = await getSession();
   if (!me || typeof code !== "string" || !Number.isInteger(index)) return null;
@@ -69,26 +70,29 @@ export async function room(
   const read = async () =>
     (
       await db.execute({
-        sql: "SELECT owner,parent,body,marked FROM pastime_posts WHERE id=? AND kind='hall37' AND hidden=1 AND created>=? AND (owner=? OR parent=?)",
-        args: [id, cutoff, uid, uid],
+        sql: `SELECT p.owner,p.parent,CASE WHEN p.marked=? THEN NULL ELSE p.body END AS body,p.marked
+      FROM pastime_posts p
+      LEFT JOIN public_users u ON u.id=CASE WHEN p.owner=? THEN p.parent ELSE p.owner END
+      WHERE p.id=? AND p.kind='hall37' AND p.hidden=1 AND p.created>=? AND (p.owner=? OR p.parent=?)
+      AND (p.parent='' OR u.banned=0)
+      AND NOT EXISTS(SELECT 1 FROM user_blocks x WHERE
+       (x.blocker_id=p.owner AND x.blocked_id=p.parent) OR (x.blocker_id=p.parent AND x.blocked_id=p.owner))`,
+        args: [
+          op === "read" && Number.isSafeInteger(version) ? version : -1,
+          uid,
+          id,
+          cutoff,
+          uid,
+          uid,
+        ],
       })
     ).rows[0];
   const row = await read();
   if (!row) return null;
+  if (row.body === null) return "unchanged";
   const seat = row.owner === uid ? 0 : 1,
     peer = String(seat ? row.owner : row.parent),
     ready = !!peer;
-  if (
-    ready &&
-    !(
-      await db.execute({
-        sql:
-          "SELECT 1 FROM public_users WHERE id=? AND banned=0 AND " + permitted,
-        args: [peer, uid, peer, peer, uid],
-      })
-    ).rows.length
-  )
-    return null;
   let state: Table = JSON.parse(String(row.body)),
     rev = Number(row.marked);
   let conflict = op === "play";
@@ -174,4 +178,3 @@ ORDER BY p.created DESC LIMIT 8`,
             : "等对方落手",
   }));
 }
-

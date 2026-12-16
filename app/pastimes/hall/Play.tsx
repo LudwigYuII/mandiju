@@ -333,7 +333,9 @@ export function Online({ id }: { id: number }) {
     [busy, lock] = useState(false),
     pending = useRef(false);
   const [together, mode] = useState(false),
-    reading = useRef(false);
+    reading = useRef<AbortController | null>(null),
+    failures = useRef(0),
+    quiet = useRef(0);
   const [selected, choose] = useState(-1),
     [recent, list] = useState<Awaited<ReturnType<typeof recentRooms>>>([]);
   useEffect(() => {
@@ -358,23 +360,50 @@ export function Online({ id }: { id: number }) {
   ) {
     const poll = op === "read" && !resume;
     if (pending.current || (poll && reading.current)) return;
-    if (poll) reading.current = true;
+    const controller = poll ? new AbortController() : null;
+    if (poll) reading.current = controller;
     else {
+      reading.current?.abort();
       pending.current = true;
       lock(true);
     }
+    const timeout = controller
+      ? setTimeout(() => controller.abort("timeout"), 8000)
+      : undefined;
     try {
-      const next = await room(
-        op,
-        resume ?? s?.code ?? input.trim().toLowerCase(),
-        i,
-        s?.rev ?? -1,
-        p,
-        a,
-        selected,
-        together,
-      );
+      let next: Snapshot | null | "unchanged";
+      if (controller && s) {
+        const response = await fetch("/api/hall-sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: s.code, rev: s.rev }),
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (response.status === 204) {
+          quiet.current++;
+          failures.current = 0;
+          say((old) => (old.startsWith("连接中断") ? "" : old));
+          return;
+        }
+        if (!response.ok) throw Error();
+        next = await response.json();
+        if (controller.signal.aborted) return;
+      } else
+        next = await room(
+          op,
+          resume ?? s?.code ?? input.trim().toLowerCase(),
+          i,
+          s?.rev ?? -1,
+          p,
+          a,
+          selected,
+          together,
+        );
+      if (next === "unchanged") return;
+      failures.current = quiet.current = 0;
       if (!next) {
+        if (poll) quiet.current = 50;
         say("请核对房间码、席位与有效期，或稍后重试。");
         return;
       }
@@ -383,7 +412,7 @@ export function Online({ id }: { id: number }) {
         return;
       }
       set((old) =>
-        old && old.code === next.code && old.rev > next.rev ? old : next,
+        old && old.code === next.code && old.rev >= next.rev ? old : next,
       );
       if (!poll)
         say(
@@ -394,9 +423,28 @@ export function Online({ id }: { id: number }) {
       else if (!pending.current)
         say((old) => (old.startsWith("连接中断") ? "" : old));
     } catch {
-      say("连接中断，请稍后重试。");
+      if (controller?.signal.aborted && controller.signal.reason !== "timeout")
+        return;
+      failures.current++;
+      say("连接中断，正在重新同步。");
+      if (op === "play" && s) {
+        try {
+          const latest = await room("read", s.code);
+          if (latest && latest !== "unchanged") {
+            set((old) => (old && old.rev > latest.rev ? old : latest));
+            say(
+              latest.rev === s.rev
+                ? "未收到落手，请重试。"
+                : "已同步，请核对最新局面。",
+            );
+          } else say("请重新入席确认局面。");
+        } catch {
+          say("请重新入席确认局面。");
+        }
+      } else if (!poll) say("连接中断，请稍后重试。");
     } finally {
-      if (poll) reading.current = false;
+      clearTimeout(timeout);
+      if (poll) reading.current = null;
       else {
         pending.current = false;
         lock(false);
@@ -410,14 +458,42 @@ export function Online({ id }: { id: number }) {
       (s.active && (s.mode === "turn" || s.mode === "pair"))
     )
       return;
-    const timer = setInterval(
-      () => {
-        if (!document.hidden && !document.getElementById("play-seat")?.hidden)
-          void run("read");
-      },
-      s.mode === "turn" ? 4000 : 2200,
-    );
-    return () => clearInterval(timer);
+    let disposed = false,
+      timer: ReturnType<typeof setTimeout>,
+      running = false;
+    const tick = async () => {
+      if (disposed || running) return;
+      clearTimeout(timer);
+      if (document.hidden || !navigator.onLine) return;
+      running = true;
+      if (!document.getElementById("play-seat")?.hidden) await run("read");
+      running = false;
+      if (!disposed)
+        timer = setTimeout(
+          tick,
+          failures.current
+            ? Math.min(12000, 900 * 2 ** Math.min(failures.current, 4))
+            : quiet.current > 40
+              ? 3500
+              : quiet.current > 12
+                ? 1600
+                : 850,
+        );
+    };
+    const wake = () => {
+      quiet.current = 0;
+      void tick();
+    };
+    timer = setTimeout(tick, 700);
+    window.addEventListener("online", wake);
+    document.addEventListener("visibilitychange", wake);
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+      reading.current?.abort();
+      window.removeEventListener("online", wake);
+      document.removeEventListener("visibilitychange", wake);
+    };
   }, [s]);
   return (
     <>

@@ -3,6 +3,7 @@ import { UiText } from "@/components/UiText";
 import Reveal from "@/components/Reveal";
 
 const LOG: { v: string; date: string; items: string[] }[] = [
+  {v:"v6.1 · 回音",date:"2026-12-16",items:["双人席在落手后加快同步，久候时逐渐放慢。局面未变不重传，切回前台与恢复网络时及时查局。"]},
   {v:"v6.0 · 入画",date:"2026-12-16",items:[
     "首页江南园林有六处可游。随本地时间晨昏变化，可切换四季、雨雪和静景。全站目录增设园中闲事，小屏可滚动选路。",
     "自己的书斋内室可添置十二种陈设，也可从云游地图带回八幅地区纪念画。点按或拖动摆放、调节大小后保存。原有拜访范围沿用。",
