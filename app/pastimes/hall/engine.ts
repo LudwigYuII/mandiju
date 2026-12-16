@@ -108,6 +108,8 @@ export function fresh(id: number, chosen = -1) {
       Number.isInteger(chosen) && chosen >= 0 && chosen < cases.length
         ? chosen
         : pick(range(cases.length)),
+    awards: [] as number[],
+    misses: [] as boolean[],
     review: [] as string[],
     route: [0],
     seen: [] as number[],
@@ -288,6 +290,8 @@ export function view(g: Game) {
                 : "",
           }
         : null,
+    awards: g.awards ?? [],
+    practice: over ? practice(g) : [],
     readings:
       id === 7
         ? g.deck.slice(0, round).map((q) => reading(q.n))
@@ -412,6 +416,7 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
     const q = g.flowers[r],
       a = bank[q.n],
       ok = b === a[3].split("，")[1];
+    (g.misses ??= [])[r] = !ok;
     if (ok) g.score[t]++;
     g.log =
       (t ? "墨" : "朱") +
@@ -436,6 +441,7 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
     const q = g.riddles[r],
       a = bank[q.index];
     g.used.push(b);
+    (g.misses ??= [])[r] ||= !q.hidden.includes(b);
     if (!q.hidden.includes(b)) g.score[0]++;
     g.log = b + (q.hidden.includes(b) ? " · 猜中了" : " · 诗中没有这个字");
     if (g.score[0] === 6)
@@ -464,6 +470,8 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
   if (id === 7) {
     const row = bank[g.deck[r].n],
       s = grade(row[1], b);
+    (g.misses ??= [])[r] = b !== row[1];
+    g.awards = [s.points];
     g.score[0] += s.points;
     g.log =
       row[3] +
@@ -566,4 +574,42 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
     }
   }
   return g;
+}
+
+// Only called for finished rounds. No private guesses or future prompts leave the table.
+function practice(g: Game) {
+  const cards = [];
+  if (g.id !== 7 && !(g.id === 5 && g.flowers) && !(g.id === 6 && g.riddles))
+    return [];
+  const count = g.id === 6 ? Math.min(3, g.round + 1) : g.round;
+  for (let i = 0; i < count; i++) {
+    const flower = g.flowers?.[i],
+      puzzle = g.riddles?.[i],
+      ink = g.deck[i];
+    const n = flower?.n ?? puzzle?.index ?? ink.n;
+    const [, author, title, line] = bank[n];
+    const [head, tail] = line.split("，");
+    const missing = puzzle?.hidden[0];
+    cards.push({
+      number: i + 1,
+      missed: !!g.misses?.[i],
+      prompt: flower
+        ? head + "，……"
+        : missing
+          ? line.split(missing).join("□")
+          : line,
+      choices:
+        flower?.choices ??
+        puzzle?.keys.filter(
+          (c) => c === missing || !puzzle.hidden.includes(c),
+        ) ??
+        ink.names,
+      answer: flower ? tail : missing || author,
+      line,
+      author,
+      title,
+      url: reading(n),
+    });
+  }
+  return cards;
 }

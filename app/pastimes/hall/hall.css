@@ -767,3 +767,12 @@
 .su-route [aria-current]{background:var(--vermilion);color:white;border-radius:3px}
 @media(max-width:480px){.playhall nav{grid-template-columns:repeat(2,minmax(0,1fr))}.playhall nav button,.playhall select,.playhall .howto button{min-height:44px}.playhall input{font-size:16px}}
 .playhall nav button{display:block;text-align:left}.playhall nav button small{font-size:.82rem;opacity:1}
+
+.playhall .again58 {margin-block:1rem;overflow-wrap:anywhere;border-block:1px solid var(--paper-edge);padding:1rem 0}
+.playhall .again58 :is(summary,a),.playhall .receipt summary {min-height:44px;cursor:pointer;padding-block:.6rem}
+.playhall .again58 a {display:block;text-decoration:underline;color:var(--pine)}
+.playhall .again58 .choices {margin-block:.7rem}
+.playhall .again58 button[aria-pressed=true] {background:var(--pine);color:var(--paper);opacity:1}
+.playhall article[data-game="7"] > .choices:last-child,
+.playhall article[data-game="7"] .again58 .choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))}
+.playhall article[data-game="7"] .choices button {min-height:46px;padding-inline:.3rem}

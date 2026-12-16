@@ -1,3 +1,4 @@
+import Revisit from "./Revisit";
 import { teamMove } from "./together";
 import { BoardArt } from "./BoardArt";
 import { Evidence } from "./Evidence";
@@ -139,15 +140,22 @@ function Panel({
         </div>
       )}
       {v.scene >= 0 && <Scroll place={v.scene} />}
-      {v.log && (
+      {v.log && !v.practice?.length && (
         <div className="receipt" role="status">
-          {paired && v.id === 7 ? (
-            <details>
+          {v.id === 7 ? (
+            <details key={v.round}>
               <summary>
                 {t(
-                  "上一题 · " +
-                    v.log.split("\n")[1].split(" · ")[0] +
-                    " · 看两人得分",
+                  "第 " +
+                    v.round +
+                    " 题 · " +
+                    (v.awards ?? [])
+                      .map(
+                        (n, i) =>
+                          (paired ? (i ? "墨 " : "朱 ") : "") + "+" + n + "　",
+                      )
+                      .join("") +
+                    "看解析",
                 )}
               </summary>
               {t(v.log)}
@@ -157,7 +165,7 @@ function Panel({
           )}
         </div>
       )}
-      {!!v.readings?.length && (
+      {!!v.readings?.length && !v.practice?.length && (
         <details>
           <summary>{t("读已揭晓的原篇 · " + v.readings.length)}</summary>
           <div className="choices">
@@ -175,7 +183,7 @@ function Panel({
           </div>
         </details>
       )}
-      {v.review.length > 1 && (
+      {v.review.length > 1 && !v.practice?.length && (
         <details>
           <summary>{t("逐题回顾 · " + v.review.length)}</summary>
           {v.review.map((text, i) => (
@@ -242,13 +250,16 @@ function Panel({
         </>
       )}
       {v.over ? (
-        <h2>
-          {t(
-            solo && v.id === 5
-              ? "挑战完成 · 答对 " + (v.score[0] + v.score[1]) + " 句"
-              : v.over,
-          )}
-        </h2>
+        <>
+          <h2>
+            {t(
+              solo && v.id === 5
+                ? "挑战完成 · 答对 " + (v.score[0] + v.score[1]) + " 句"
+                : v.over,
+            )}
+          </h2>
+          {!!v.practice?.length && <Revisit v={v} paired={paired} />}{" "}
+        </>
       ) : v.id === 9 || v.id === 8 || v.id === 10 ? null : v.id === 0 ? (
         <Board key={v.grid} v={v} send={send} active={active} />
       ) : v.id === 3 ? (

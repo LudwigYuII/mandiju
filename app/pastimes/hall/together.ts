@@ -111,9 +111,13 @@ function paired(
       : apply(black, 1);
   const next: Table = b;
   delete next.pending;
+  if (g.id === 5 || g.id === 7) {
+    next.misses[g.round] = a.misses[g.round] || b.misses[g.round];
+  }
   if (g.id === 7) {
     const left = a.score[0] - g.score[0],
       right = b.score[0] - g.score[0];
+    next.awards = [left, right];
     next.score = [g.score[0] + left, g.score[1] + right];
     next.log = "朱 · " + a.log + "\n墨 · " + b.log;
     next.review = [...g.review, next.log];
