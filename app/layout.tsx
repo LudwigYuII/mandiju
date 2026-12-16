@@ -5,6 +5,7 @@ import LanguageProvider from "@/components/LanguageProvider";
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
+import "./ruhua.css";
 import Header from "@/components/Header";
 import BetaBanner from "@/components/BetaBanner";
 import LanguageConverter from "@/components/LanguageConverter";

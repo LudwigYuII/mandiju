@@ -1,0 +1,240 @@
+body {
+  text-rendering: optimizeLegibility;
+}
+body :is(button, input, textarea, select) {
+  font-family: inherit;
+}
+body :is(a, button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 3px;
+}
+.station-bar .directory button {
+  padding-inline: 0.3rem;
+}
+.directory .index-sheet {
+  max-height: 65dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.directory .index-sheet a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+body .folio .scroll-art {
+  padding: 1rem 0;
+  min-height: 0;
+  background: none;
+  color: inherit;
+}
+body .folio .scroll-art h1 {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  margin: 0.4rem 0;
+}
+.folio .scroll-art .mt-7 {
+  margin-top: 0.75rem;
+}
+.park60,
+.life60,
+.room60 {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.bar60 {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0.5rem 0;
+}
+.bar60 strong,
+.bar60 small {
+  margin-right: auto;
+}
+.bar60 :is(button, a, select),
+.life60 :is(button, select, input, textarea),
+.room60 button {
+  min-height: 44px;
+  border: 1px solid var(--paper-edge);
+  background: var(--paper);
+  color: inherit;
+  padding: 0.35rem 0.65rem;
+  max-width: 100%;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.bar60 :is(button, a):hover,
+.life60 [aria-pressed="true"],
+.room60 [aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--pine);
+}
+.view60 {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 2;
+  overflow: hidden;
+  background: #dfc79b;
+  container-type: inline-size;
+}
+.view60 > div,
+.view60 i {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+}
+.view60 .art60 {
+  background: url(/assets/ruhua.webp) center/100% 100%;
+  inset: -1%;
+  transition:
+    filter 1s,
+    transform 0.6s;
+}
+.view60[data-still="false"] .art60 {
+  transform: translateX(var(--shift, 0));
+}
+.view60 button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0.35rem 0.8rem;
+  color: #173d35;
+  background: #fff7dfea;
+  border: 1px solid #7b5736;
+  outline: 1px solid #fff6da;
+  min-height: 44px;
+  letter-spacing: 0.12em;
+  box-shadow: 0 3px 12px #27150255;
+  cursor: pointer;
+}
+.view60 button[aria-expanded="true"],
+.view60 button:hover {
+  background: #903528;
+  color: white;
+}
+.view60 .lamp60 {
+  inset: auto;
+  width: 9%;
+  aspect-ratio: 1;
+  background: radial-gradient(#ffd18aab, transparent 68%);
+  transform: translate(-50%, -50%);
+}
+.view60 .pond60 {
+  inset: 60% 35% 9% 35%;
+  background: repeating-linear-gradient(
+    176deg,
+    #fff4,
+    transparent 2px,
+    transparent 10px
+  );
+  mask-image: radial-gradient(#000, transparent 70%);
+  animation: water60 7s linear infinite;
+}
+.view60 .mist60 {
+  inset: 0 0 72%;
+  background: radial-gradient(ellipse, #fffcde70, transparent 65%);
+  animation: mist60 18s ease-in-out infinite alternate;
+}
+.view60 .fall60 {
+  inset: auto;
+  top: -6%;
+  width: 5px;
+  height: 5px;
+  border-radius: 70% 20%;
+  animation: drift60 linear infinite;
+  opacity: 0.7;
+}
+.view60 .w1 {
+  height: 14px;
+  width: 1px;
+  opacity: 0.45;
+}
+@keyframes water60 {
+  to {
+    background-position: 0 40px;
+  }
+}
+@keyframes mist60 {
+  from {
+    transform: translateX(-40%);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+@keyframes drift60 {
+  to {
+    transform: translate(-4cqw, 60cqw) rotate(15deg);
+  }
+}
+@media (max-width: 640px) {
+  body :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .view60 button {
+    padding: 0.2rem 0.3rem;
+    font-size: 14px;
+    letter-spacing: 0;
+    min-width: 44px;
+  }
+  .park60 .bar60 {
+    font-size: 0.88rem;
+    gap: 0.25rem;
+  }
+  .park60 .bar60 > * {
+    padding-inline: 0.3rem;
+  }
+  .directory .index-sheet {
+    max-height: 55dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::before,
+  body *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .view60 i:not(.lamp60) {
+    display: none;
+  }
+  .view60 .art60 {
+    transform: none !important;
+  }
+}
+.life60 {
+  max-width: 47rem;
+  margin: auto;
+}
+.life60 h1,
+.life60 h2 {
+  font-size: 1.8rem;
+  letter-spacing: 0.18em;
+  color: var(--pine);
+}
+.life60 textarea {
+  width: 100%;
+  padding: 0.8rem;
+}
+.bowl60 {
+  background: radial-gradient(ellipse at bottom, #516453, #193730);
+  margin: 1rem 0;
+}
+.bowl60 svg {
+  max-height: 19rem;
+}
+.smoke60 {
+  stroke-dasharray: 33 19;
+  animation: smoke60 6s infinite linear;
+  opacity: 0.35;
+  filter: blur(2px);
+}
+@keyframes smoke60 {
+  to {
+    stroke-dashoffset: -104;
+  }
+}
+.room60 {
+  min-width: 0;
+}

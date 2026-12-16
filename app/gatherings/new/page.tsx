@@ -1,3 +1,4 @@
+import {tea} from "../../life/tea";
 import { redirect } from "next/navigation";
 import { db, waitDb } from "@/lib/db";
 import { getSession } from "@/lib/auth";
@@ -5,7 +6,8 @@ import { SITE_TIME_ZONE } from "@/lib/time";
 import { UiText, UiInput, UiTextarea } from "@/components/UiText";
 import LiteraryForm from "@/components/LiteraryForm";
 export const dynamic = "force-dynamic";
-export default async function NewGathering() {
+export default async function NewGathering({searchParams}:{searchParams:Promise<{tea?:string}>}) {
+  const cup=tea((await searchParams).tea);
   await waitDb();
   const s = await getSession();
   if (!s) redirect("/login");
@@ -33,7 +35,7 @@ export default async function NewGathering() {
         gathering
         op="create"
         fields={{ send_key: crypto.randomUUID() }}
-        draftKey={`${s.uid}:new-gathering`}
+        draftKey={`${s.uid}:new-gathering${cup?.title||""}`}
         label="题定雅集"
       >
         <section className="card space-y-5 p-6">
@@ -43,7 +45,7 @@ export default async function NewGathering() {
             </span>
             <UiInput
               className="input w-full"
-              name="title"
+              name="title" defaultValue={cup?.title}
               required
               maxLength={80}
             />
@@ -54,7 +56,7 @@ export default async function NewGathering() {
             </span>
             <UiTextarea
               className="input w-full"
-              name="intro"
+              name="intro" defaultValue={cup?.intro}
               rows={4}
               maxLength={1000}
             />
