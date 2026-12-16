@@ -79,7 +79,7 @@ export const Scroll = memo(function Scroll({ place = 0 }: { place?: number }) {
     "#99bdba",
     "#efa983",
     "#596680",
-  ][place];
+  ][place%12];
   return (
     <svg role="img" aria-label="江山行舟" viewBox="0 0 720 228" width="100%">
       <rect width="720" height="228" fill={fog} />

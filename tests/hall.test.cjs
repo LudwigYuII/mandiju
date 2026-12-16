@@ -133,7 +133,7 @@ test("Arriving at the final port on the tenth crossing still permits signing", (
 });
 test("Case questions wait for three discoveries and viewing never consumes a turn", () => {
   const { cases } = require("../app/pastimes/hall/stories.ts");
-  assert.equal(cases.length, 8);
+  assert.equal(cases.length, 10);
   for (let i = 0; i < cases.length; i++) {
     let g = fresh(9, i);
     for (let n = 0; n < 3; n++) {
@@ -351,4 +351,24 @@ test("Two simultaneous correct guesses advance exactly one puzzle and clear used
   assert.equal(b.score[0], 0);
   assert.equal(view(b).readings.length, 1);
   assert.equal(submit(b, 0, choice(first), 2, 3), null);
+});
+test("Large board, edge liberties and both shared seats",()=>{
+ const {placeStone,areaScore}=require("../lib/go-rules.ts");
+ const {submit}=require("../app/pastimes/hall/together.ts");
+ let b="0".repeat(361);
+ for(const [i,c] of [[360,1],[341,2],[359,2]]) b=placeStone(b,i,c,new Set());
+ assert.equal(b[360],"0");assert.equal(areaScore(b,new Set()).white,368.5);
+ for(const level of [190,191,192]){
+ let g={...fresh(10,level),together:true};
+ assert.equal(view(g).buttons.length,362);
+ for(const seat of [0,1])g=submit(g,seat,{index:0,power:0,angle:0},seat,seat);
+ assert.equal(g.history.length,5);
+ }
+});
+test("Two routes converge at the sea gate, twelve-port rooms stay intact",()=>{
+ let g=fresh(8);
+ assert.equal(view({...g,riverEdition:2}).buttons.includes("往海门"),false);
+ for(const name of ["盐汊","苇荡","雁塔","绣坊","灯屿","螺洲","海门","归浦"]){
+ g=advance(g,view(g).buttons.indexOf("往"+name));g=advance(g,0);
+ }assert.match(g.over,/出海卷/);
 });

@@ -1,4 +1,5 @@
 "use client";
+import Carving from "./Carving";
 import { useState, useEffect } from "react";
 import Lesson from "./Lesson";
 import { Chess, Bones, RaceTable } from "./tables";
@@ -67,26 +68,32 @@ const games = [
   ],
   [
     "千里江山",
-    "十二渡",
+    "二十二渡",
     "点岸边地名行舟，最后去归浦题卷。",
     "在芦湾先点「捎信」，再去荷汀交信。也可从纸坊补纸鸢，沿途找人合奏。有些地方需要先带齐信物才会出现操作。",
-    "每换一处用一刻，探访不用。要留一刻回归浦，到了再点「题卷」。不同信物会带来七种结局。旧局沿用七渡。",
+    "每换一处用一刻，探访不用。要留一刻回归浦，到了再点「题卷」。不同信物会带来十种结局。盐汊和灯屿两路可汇于海门，桐坞可往月港。旧局沿用原航图。",
   ],
   [
     "墨案",
     "查证破案",
-    "先查三件证物，再回答两个问题。",
+    "先查三件证物，再依次推断。",
     "点「查阅」看证物。选两件已查的证物可比对，点「翻阅已查卷宗」能逐页看。查到三件后，还可以继续查。",
-    "答对两题就破案。累计三次误判后揭晓真相。双人轮流查证或回答，翻页和比对随时可做，不占回合。",
+    "短卷两问，潮生纸局四问。长卷要查齐五件证物才能结案。累计三次误判后揭晓真相。双人轮流查证或回答，翻页和比对随时可做，不占回合。",
   ],
   [
-    "九路围棋",
-    "快棋",
+    "围棋",
+    "九路 · 十九路",
     "点空交叉点落子。黑先，白贴 7.5 点。",
     "对方一片棋上下左右都被围住，就会被提走。不能自杀或重复先前棋形。单机与一起玩时，你方执黑，电脑执白。",
-    "快棋按盘面数子，请先吃净死子。双方连续停一手或满 240 手结算。电脑会跟随停手。需双方核对死子时请用原围棋入口。",
+    "快棋按盘面数子，请先吃净死子。双方连续停一手结算，九路另设 240 手上限。电脑会跟随停手。需双方核对死子时请用原围棋入口。",
   ],
-["故人游","苏轼行迹","每站挑一件信物，答对就能带走。","从眉山到儋州共七站。每站两条支线，选物后回答一道题。故事为文学演绎，路线只选取部分行迹。","收满三件后，左路多得寄子由书，右路多或相同得东坡行藏录。轮流玩时一人选物，一人答题。一起玩时谁都能推进。"],
+  [
+    "故人游",
+    "苏轼行迹",
+    "每站挑一件信物，答对就能带走。",
+    "从眉山到儋州共七站。每站两条支线，选物后回答一道题。故事为文学演绎，路线只选取部分行迹。",
+    "收满三件后，左路多得寄子由书，右路多或相同得东坡行藏录。轮流玩时一人选物，一人答题。一起玩时谁都能推进。",
+  ],
 ];
 export default function Hall() {
   const t = useT(),
@@ -97,11 +104,19 @@ export default function Hall() {
     [round, reset] = useState(0);
   const sound = useSound();
   useEffect(() => {
-    const target=["#flowers","#puzzle","#ink","#river","#case","#go","#su"].indexOf(window.location.hash)
-    const resume=/^#resume(\d+)$/.exec(window.location.hash)
-    if (target>=0||resume&&Number(resume[1])<games.length) {
-      if(resume)toggle(true)
-      enter(resume?Number(resume[1]):target+5);
+    const target = [
+      "#flowers",
+      "#puzzle",
+      "#ink",
+      "#river",
+      "#case",
+      "#go",
+      "#su",
+    ].indexOf(window.location.hash);
+    const resume = /^#resume(\d+)$/.exec(window.location.hash);
+    if (target >= 0 || (resume && Number(resume[1]) < games.length)) {
+      if (resume) toggle(true);
+      enter(resume ? Number(resume[1]) : target + 5);
       window.history.replaceState(
         window.history.state,
         "",
@@ -209,7 +224,7 @@ export default function Hall() {
                 <li key={x}>{t(x)}</li>
               ))}
             </ol>
-            <Lesson id={id}/>
+            <Lesson id={id} />
           </details>
           <p className="goal">
             {t(
@@ -230,6 +245,7 @@ export default function Hall() {
               </button>
             </div>
           )}
+          {(id === 0 || id === 10) && <Carving />}
           {online ? (
             <Online id={id} />
           ) : id >= 7 || (id >= 5 && !classic) ? (
@@ -250,4 +266,3 @@ export default function Hall() {
     </section>
   );
 }
-

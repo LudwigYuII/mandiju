@@ -39,7 +39,7 @@ export function Pot({
     let start = performance.now(),
       id = 0;
     function tick(now: number) {
-      const progress = Math.min(1, (now - start) / 1100);
+      const progress = Math.min(1, (now - start) / (duration * 155));
       if (progress < 1) {
         frame(progress);
         id = requestAnimationFrame(tick);
@@ -68,6 +68,7 @@ export function Pot({
     return () => cancelAnimationFrame(id);
   }, [air]);
   const u = Math.max(0, f) * duration;
+  const horizontal = (vx - wind) * u + (wind * u * u) / duration;
   return (
     <>
       <svg
@@ -92,11 +93,13 @@ export function Pot({
         <g
           transform={
             "translate(" +
-            (25 + vx * u) +
+            (25 + horizontal) +
             " " +
             (149 - vy * u + 5 * u * u) +
             ") rotate(" +
-            (Math.atan2(10 * u - vy, vx) * 180) / Math.PI +
+            (Math.atan2(10 * u - vy, vx - wind + (2 * wind * u) / duration) *
+              180) /
+              Math.PI +
             ")"
           }
         >
@@ -205,13 +208,13 @@ function Trail({
   const rad = (angle * Math.PI) / 180,
     vy = power * Math.sin(rad),
     duration = (progress * (vy + Math.sqrt(vy * vy + 160))) / 10,
-    dx = (power * Math.cos(rad) + wind) * duration;
+    dx = (power * Math.cos(rad) + wind * progress) * duration;
   return (
     <g fill="none" stroke="#88432a">
       <path
         d={
           "M25 149 q" +
-          dx / 2 +
+          (power * Math.cos(rad) * duration) / 2 +
           " " +
           (-vy * duration) / 2 +
           " " +

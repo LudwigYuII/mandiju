@@ -21,8 +21,24 @@ export function kind(g: Table) {
 export function canPlay(g: Table, seat: number) {
   return !g.over && (g.together ? g.pending?.seat !== seat : g.turn === seat);
 }
+function threat(grid: string, i: number, past: Set<string>) {
+  try {
+    return (
+      grid.split("2").length - placeStone(grid, i, 1, past).split("2").length
+    );
+  } catch {
+    return 0;
+  }
+}
 function computer(g: Game) {
   const choices = view(g).buttons;
+  if (
+    g.skill === 0 &&
+    (g.id === 0 || g.id === 10) &&
+    !g.passes &&
+    choices.length > 1
+  )
+    return pick(range(choices.length - (g.id === 10 ? 1 : 0)));
   if (g.id === 0) {
     const moves = legal(g.grid, -1);
     let best = -Infinity,
@@ -35,7 +51,7 @@ function computer(g: Game) {
         Math.max(0, ...answers.map((a) => value(b[a.j]))) +
         (answers.length ? 0 : 10000) +
         (check(b, 1) ? 5 : 0) +
-        Math.random() * 3;
+        Math.random() * (g.skill === 2 ? 0.1 : 3);
       if (rating > best) {
         best = rating;
         choice = n;
@@ -45,6 +61,7 @@ function computer(g: Game) {
   }
   if (g.id === 10) {
     if (g.passes || choices.length === 1) return choices.length - 1;
+    const size = Math.sqrt(g.grid.length);
     const past = new Set(g.history);
     let best = -Infinity,
       choice = 0;
@@ -53,13 +70,26 @@ function computer(g: Game) {
         b = placeStone(g.grid, i, 2, past);
       const captured = g.grid.split("1").length - b.split("1").length;
       const near = [
-        i - 9,
-        i + 9,
-        ...(i % 9 ? [i - 1] : []),
-        ...(i % 9 < 8 ? [i + 1] : []),
-      ].filter((x) => x >= 0 && x < 81);
+        i - size,
+        i + size,
+        ...(i % size ? [i - 1] : []),
+        ...(i % size < size - 1 ? [i + 1] : []),
+      ].filter((x) => x >= 0 && x < g.grid.length);
       const free = near.filter((x) => b[x] === "0").length;
+      const edge = Math.min(
+        i % size,
+        size - 1 - (i % size),
+        Math.floor(i / size),
+        size - 1 - Math.floor(i / size),
+      );
+      const defense =
+        g.skill === 2 && near.some((x) => g.grid[x] === "2")
+          ? threat(g.grid, i, past)
+          : 0;
       const score =
+        (g.skill === 2
+          ? defense * 18 + Math.min(3, edge) * 1.5 - (free === 0 ? 8 : 0)
+          : 0) +
         captured * 30 +
         free +
         (near.some((x) => b[x] === "1") ? 2 : 0) -

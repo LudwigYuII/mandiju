@@ -2,7 +2,7 @@ export type Stone = 0 | 1 | 2;
 export const boardSize = 9;
 export const emptyBoard = '0'.repeat(boardSize ** 2);
 
-function neighbors(index: number) {
+function neighbors(index: number, boardSize: number) {
   const row = Math.floor(index / boardSize);
   const column = index % boardSize;
   return [
@@ -18,7 +18,7 @@ function group(board: string[], origin: number) {
   const points = new Set([origin]);
   const boundary = new Set<string>();
   for (const point of points) {
-    for (const adjacent of neighbors(point)) {
+    for (const adjacent of neighbors(point, Math.sqrt(board.length))) {
       if (board[adjacent] === color) points.add(adjacent);
       else boundary.add(board[adjacent]);
     }
@@ -26,15 +26,15 @@ function group(board: string[], origin: number) {
   return { points, boundary };
 }
 
-/** Chinese area scoring, 9×9, positional superko and no suicide. */
+/** Chinese area scoring, 9×9 or 19×19, positional superko and no suicide. */
 export function placeStone(position: string, point: number, color: 1 | 2, history: ReadonlySet<string>) {
-  if (!Number.isInteger(point) || point < 0 || point >= emptyBoard.length || position[point] !== '0')
+  if (!Number.isInteger(point) || point < 0 || point >= position.length || position[point] !== '0')
     throw new Error('请选择空交叉点');
   const board = position.split('');
   const own = String(color);
   const opponent = String(3 - color);
   board[point] = own;
-  for (const adjacent of neighbors(point)) {
+  for (const adjacent of neighbors(point, Math.sqrt(board.length))) {
     if (board[adjacent] !== opponent) continue;
     const captured = group(board, adjacent);
     if (!captured.boundary.has('0')) {
