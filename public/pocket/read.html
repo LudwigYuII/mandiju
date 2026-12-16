@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>随身书卷 · 慢递局</title>
+    <meta name="theme-color" content="#f7f4ec" />
+    <link rel="apple-touch-icon" href="/assets/logo/A0.png" />
+    <link rel="manifest" href="/pocket/books.webmanifest" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: #203e34;
+        --paper: #f7f4ec;
+        --seal: #963e33;
+      }
+      body {
+        margin: auto;
+        padding: max(24px, env(safe-area-inset-top)) 5vw 10vh;
+        max-width: 40rem;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          17px/1.9 "Songti SC",
+          serif;
+      }
+      nav,
+      section {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+        align-items: center;
+        margin-block: 1rem;
+      }
+      a {
+        color: var(--seal);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        min-height: 44px;
+        max-width: 100%;
+        color: inherit;
+        background: transparent;
+        border: 1px solid #90896b85;
+        border-radius: 5px;
+        padding: 4px 10px;
+        box-sizing: border-box;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      h1 {
+        font-size: 1.6rem;
+        letter-spacing: 0.14em;
+      }
+      h2 {
+        font-weight: 500;
+      }
+      article {
+        font-size: 1.16em;
+        line-height: 2.1;
+      }
+      article p {
+        text-indent: 2em;
+      }
+      #state,
+      small {
+        font-size: 0.85rem;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid #90896b85;
+      }
+      #find {
+        flex: 1;
+        min-width: 8rem;
+      }
+      #matches button {
+        display: block;
+        width: 100%;
+        margin: 0.5rem 0;
+        text-align: left;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #eee6d6;
+          --paper: #192521;
+          --seal: #edb592;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="/fengya?tab=books">← 文渊阁</a>
+    <h1>随身书卷</h1>
+    <details>
+      <summary>离线阅读与添加到主屏幕</summary>
+      <p>
+        只保存公开古籍和本页。iPhone 请在 Safari
+        分享菜单中选择「添加到主屏幕」，从主屏幕打开后联网点一次「离线保存」。清理浏览器数据会移除书卷。
+      </p>
+    </details>
+    <nav>
+      <button id="save">离线保存</button><button id="clear">移除离线包</button
+      ><button id="sm">字小</button><button id="lg">字大</button>
+    </nav>
+    <p role="status" id="state">展卷中…</p>
+    <hr />
+    <section>
+      <select id="book" aria-label="书目"></select
+      ><select id="chapter" aria-label="篇目"></select>
+    </section>
+    <form id="search">
+      <section>
+        <input
+          type="search"
+          id="find"
+          placeholder="七书通检 · 原字匹配"
+          aria-label="查找原文"
+          maxlength="35"
+        /><button>检索</button>
+      </section>
+    </form>
+    <div id="matches"></div>
+    <article id="page"></article>
+    <nav><button id="prev">上篇</button><button id="next">下篇</button></nav>
+    <small
+      >底本 chinese-poetry · <a href="/poetry-license.txt">许可</a> ·
+      离线包不含信件与个人书稿</small
+    >
+    <script src="/pocket/read.js"></script>
+  </body>
+</html>

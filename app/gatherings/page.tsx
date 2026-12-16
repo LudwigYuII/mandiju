@@ -43,6 +43,7 @@ export default async function Gatherings({
         <p className="leading-loose text-ink-soft">
           <UiText text="一席主题，几段闲文。不必守候屏幕，闲时赴约即可。结束后仅经本人授权的文字与名录留入集序，原有范围不变。" />
         </p>
+        <Link className="btn-ghost" href="/lanting"><UiText text="曲水流觞 · 共读联诗" /></Link>
         <Link className="btn" href={s ? "/gatherings/new" : "/login"}>
           <UiText text="设一席雅集" />
         </Link>

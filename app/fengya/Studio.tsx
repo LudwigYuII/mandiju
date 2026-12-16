@@ -112,6 +112,7 @@ export default function Studio({
               {t(s)}
             </button>
           ))}
+          <a href="/pocket/read.html">{t("随身书卷")} ↗</a><a href="/lanting">{t("共读联诗")} ↗</a>
           <a href="/volumes">{t("私人文集")} ↗</a>
         </nav>
         <p role="status">{t(note)}</p>
