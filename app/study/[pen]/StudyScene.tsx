@@ -9,15 +9,17 @@ import { useT } from "../../pastimes/hall/words";
 type Point = [number, number, number];
 export default function StudyScene({
   editable = false,
+  gift = -1,
   initial = [],
 }: {
   editable?: boolean;
+  gift?: number;
   initial?: Item[];
 }) {
   const t = useT(),
     [room, set] = useState(initial),
     [at, choose] = useState(-1),
-    [edit, toggle] = useState(false),
+    [edit, toggle] = useState(gift >= 0),
     [msg, say] = useState(""),
     [busy, lock] = useState(false),
     [saved, keep] = useState(initial);
@@ -198,9 +200,23 @@ export default function StudyScene({
           </button>
           {edit && (
             <>
+              {gift >= 0 && (
+                <button
+                  disabled={room.length >= 18}
+                  onClick={() => {
+                    choose(room.length);
+                    update([
+                      ...room,
+                      { kind: gift + 12, x: 52, y: 40, size: 110 },
+                    ]);
+                  }}
+                >
+                  {t("添置云游纪念画 · " + items[gift + 12])}
+                </button>
+              )}
               <p>{t("先添一件，再点图摆放或拖动。后放的物件在上层。")}</p>
               <div className="bar60">
-                {items.map((s, i) => (
+                {items.slice(0, 12).map((s, i) => (
                   <button
                     key={s}
                     disabled={room.length >= 18}
@@ -213,6 +229,7 @@ export default function StudyScene({
                   </button>
                 ))}
               </div>
+              <a href="/travel">{t("去云游地图选地区，带一幅纪念画回来")}</a>
               <div className="bar60">
                 {room.map((v, i) => (
                   <button

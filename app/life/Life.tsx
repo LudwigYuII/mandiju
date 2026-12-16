@@ -60,6 +60,8 @@ export default function Life({
     }
   }, [key]);
   function keep(value: string) {
+    if (stock.length >= 60 && !stock.includes(value))
+      return say("收藏已满，请先移除一件。");
     try {
       const list = stock.includes(value)
         ? stock.filter((s) => s !== value)
@@ -78,11 +80,8 @@ export default function Life({
       </button>
     );
   }
-  const allLines = poem
-    .split("\n")
-    .flatMap((v) => v.match(/.{1,9}/gu) || [""])
-;
-  const lines=allLines.slice(0,6);
+  const allLines = poem.split("\n").flatMap((v) => v.match(/.{1,9}/gu) || [""]);
+  const lines = allLines.slice(0, 6);
   const words = Array.from(seal).slice(0, 4);
   const recipe = base + "-" + top + "-" + ratio;
   function download(stamp = false) {
@@ -260,7 +259,12 @@ export default function Life({
             <button disabled={!seal} onClick={() => download(true)}>
               {t("导出印章")}
             </button>
-            {allLines.length>6&&<p role="alert">{t("已超过六列，请减少换行或字数后再导出。")}</p>}<button disabled={allLines.length>6} onClick={() => download()}>{t("导出题画")}</button>
+            {allLines.length > 6 && (
+              <p role="alert">{t("已超过六列，请减少换行或字数后再导出。")}</p>
+            )}
+            <button disabled={allLines.length > 6} onClick={() => download()}>
+              {t("导出题画")}
+            </button>
           </div>
         </>
       )}

@@ -1,3 +1,13 @@
+export const prints = [
+  "亚洲 · 竹影",
+  "欧洲 · 风车",
+  "非洲 · 金字塔",
+  "北美洲 · 松林",
+  "南美洲 · 山脊",
+  "大洋洲 · 帆影",
+  "南极洲 · 冰川",
+  "海域 · 鲸尾",
+];
 export const items = [
   "山水轴",
   "竹影屏",
@@ -11,6 +21,7 @@ export const items = [
   "卷册",
   "太湖石",
   "小香炉",
+  ...prints,
 ];
 export type Item = { kind: number; x: number; y: number; size: number };
 export function valid(room: unknown): room is Item[] {
@@ -20,6 +31,7 @@ export function valid(room: unknown): room is Item[] {
     room.every(
       (v) =>
         v &&
+        Object.keys(v).length === 4 &&
         [v.kind, v.x, v.y, v.size].every(Number.isInteger) &&
         v.kind >= 0 &&
         v.kind < items.length &&

@@ -19,7 +19,7 @@ export default async function StudyPage({
   searchParams,
 }: {
   params: Promise<{ pen: string }>;
-  searchParams: Promise<{ snow?: string }>;
+  searchParams: Promise<{ snow?: string;print?:string }>;
 }) {
   await waitDb();
   const { pen } = await params;
@@ -58,6 +58,7 @@ export default async function StudyPage({
   ]);
   const p = profile.rows[0],
     v = visit.rows[0];
+  const gift=Number((await searchParams).print);
   const snowVisit = (await searchParams).snow === "1";
   const enter = !snowVisit && canEnterStudy(
     uid,
@@ -180,7 +181,7 @@ export default async function StudyPage({
         <h2 className="text-xl">
           <UiText text="内斋" />
         </h2>
-        {enter && <StudyScene editable={isMe} initial={valid(room)?room:[]}/>}
+        {enter && <StudyScene gift={isMe&&Number.isInteger(gift)&&gift>=0&&gift<8?gift:-1} editable={isMe} initial={valid(room)?room:[]}/>}
         {enter ? (
           <p className="whitespace-pre-wrap break-words leading-loose">
             {inner?.inner_note ? (

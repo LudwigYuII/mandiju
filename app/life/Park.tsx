@@ -59,7 +59,7 @@ export default function Park({
     [
       "码头",
       74,
-      83,
+      84,
       [
         ["云游天下", "/travel"],
         ["故人游", "/pastimes/hall#su"],
@@ -68,7 +68,7 @@ export default function Park({
     [
       "庭院",
       80,
-      24,
+      18,
       [
         ["我的书斋", study],
         ["拜访", "/visits"],
