@@ -55,6 +55,12 @@ function inkDeck() {
   });
 }
 export function fresh(id: number, chosen = -1) {
+  const opening =
+    id === 10
+      ? [190, 191, 192].includes(chosen)
+        ? "0".repeat(361)
+        : emptyBoard
+      : initial;
   const pack = shuffle(
     range(6).flatMap((i) => range(6 - i).map((j) => [i + 1, i + j + 1])),
   );
@@ -79,9 +85,13 @@ export function fresh(id: number, chosen = -1) {
       wind?: number;
     },
     score: [0, 0],
-    grid: id === 10 ? emptyBoard : initial,
+    grid: opening,
+    skill:
+      [0, 10].includes(id) && [90, 91, 92, 190, 191, 192].includes(chosen)
+        ? chosen % 10
+        : 1,
     passes: 0,
-    history: [id === 10 ? emptyBoard : initial],
+    history: [opening],
     race: start(id === 2),
     distance: 155 + pick(range(101)),
     hands: [pack.slice(0, 7), pack.slice(7, 14)],
@@ -96,13 +106,13 @@ export function fresh(id: number, chosen = -1) {
     itinerary:
       id === 11 ? stops.map(() => [shuffle(range(3)), shuffle(range(3))]) : [],
     port: 0,
-    time: 13,
-    riverEdition: 2,
+    time: 24,
+    riverEdition: 3,
     flowers: id === 5 && chosen !== 1 ? makeFlowers() : null,
     riddles: id === 6 && chosen !== 1 ? riddles() : null,
     winds: id === 3 ? winds() : [],
     events: [] as number[],
-    surprises: shuffle(range(encounters.length)).slice(0, 3),
+    surprises: shuffle(range(encounters.length)).slice(0, 6),
     bag: [] as string[],
     story:
       Number.isInteger(chosen) && chosen >= 0 && chosen < cases.length
@@ -140,7 +150,7 @@ export function view(g: Game) {
     body = turn ? "白方落子" : "黑方落子";
     const past = new Set(g.history);
     if (!over)
-      for (let i = 0; i < 81; i++) {
+      for (let i = 0; i < grid.length; i++) {
         if (grid[i] !== "0") continue;
         try {
           placeStone(grid, i, turn ? 2 : 1, past);
@@ -239,12 +249,34 @@ export function view(g: Game) {
     buttons = !time
       ? []
       : ports
-          .slice(0, g.riverEdition === 2 ? ports.length : 7)
+          .slice(
+            0,
+            g.riverEdition === 3 ? ports.length : g.riverEdition === 2 ? 12 : 7,
+          )
           .map((a) => "往" + a[0])
           .filter((_, i) => i !== port);
     if (
       !bag.includes(p[4]) &&
-      (port < 8 || bag.includes(["皮纸", "拓谱", "合谱", "渔灯"][port - 8])) &&
+      (port < 8 ||
+        [
+          "皮纸",
+          "拓谱",
+          "合谱",
+          "渔灯",
+          "",
+          "鹭羽",
+          "苇笛",
+          "雁绸",
+          "",
+          "铜镜",
+          "潮历",
+          "",
+          "焦桐",
+          "水弦",
+        ][port - 8]
+          .split(" ")
+          .every((x) => !x || bag.includes(x))) &&
+      (port !== 18 || bag.includes("绣海图")) &&
       (![3, 4, 5].includes(port) ||
         (port === 3
           ? bag.includes("青笺")
@@ -303,7 +335,8 @@ export function view(g: Game) {
                 .map((q) => reading(q.index))
             : [],
     review: id === 7 || id === 11 ? (g.review ?? []) : [],
-    expanded: id === 8 && g.riverEdition === 2,
+    ocean: id === 8 && g.riverEdition === 3,
+    expanded: id === 8 && g.riverEdition >= 2,
     events: id === 8 ? (g.events ?? []) : [],
     route: id === 8 ? (g.route ?? [port]) : [],
     bag: id === 8 ? bag : [],
@@ -324,20 +357,23 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
   g.log = (t ? "墨" : "朱") + " · " + b;
   if (id === 10) {
     g.round++;
+    const size = Math.sqrt(g.grid.length);
     const pass = b === "停一手",
       i = Number(b);
     g.log =
       (t ? "白" : "黑") +
       (pass
         ? "方停一手"
-        : " · " + String.fromCharCode(65 + (i % 9)) + (9 - Math.floor(i / 9)));
+        : " · " +
+          String.fromCharCode(65 + (i % size)) +
+          (size - Math.floor(i / size)));
     if (pass) g.passes++;
     else {
       g.grid = placeStone(g.grid, i, t ? 2 : 1, new Set(g.history));
       g.history.push(g.grid);
       g.passes = 0;
     }
-    if (g.passes >= 2 || g.round >= 240) {
+    if (g.passes >= 2 || (size === 9 && g.round >= 240)) {
       const { black, white } = areaScore(g.grid, new Set());
       g.over =
         (black > white ? "黑胜" : "白胜") + " · 黑 " + black + " / 白 " + white;
@@ -496,29 +532,37 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
       g.bag.push(p[4]);
       g.log = p[3];
       if (g.port === 6)
-        g.over =
-          g.bag.includes("戏帕") &&
-          g.bag.includes("星图") &&
-          g.bag.includes("云台印") &&
-          g.bag.includes("石刻")
-            ? "合卷 · 星河照戏台"
-            : g.bag.includes("戏帕")
-              ? "双声卷 · 姐妹重逢"
-              : g.bag.includes("星图")
-                ? "星夜卷 · 北斗入江"
-                : g.bag.includes("云台印") && g.bag.includes("石刻")
-                  ? "全卷 · 灯照千峰"
-                  : g.bag.includes("云台印")
-                    ? "云台卷 · 半印成山"
-                    : g.bag.includes("渔灯")
-                      ? "渔灯卷 · 故人有信"
-                      : "小卷 · 一苇归航";
+        g.over = g.bag.includes("远帆")
+          ? g.bag.includes("月歌")
+            ? "海上生明月 · 万里归帆"
+            : "出海卷 · 天水开"
+          : g.bag.includes("月歌")
+            ? "弦歌卷 · 月满船"
+            : g.bag.includes("戏帕") &&
+                g.bag.includes("星图") &&
+                g.bag.includes("云台印") &&
+                g.bag.includes("石刻")
+              ? "合卷 · 星河照戏台"
+              : g.bag.includes("戏帕")
+                ? "双声卷 · 姐妹重逢"
+                : g.bag.includes("星图")
+                  ? "星夜卷 · 北斗入江"
+                  : g.bag.includes("云台印") && g.bag.includes("石刻")
+                    ? "全卷 · 灯照千峰"
+                    : g.bag.includes("云台印")
+                      ? "云台卷 · 半印成山"
+                      : g.bag.includes("渔灯")
+                        ? "渔灯卷 · 故人有信"
+                        : "小卷 · 一苇归航";
     } else {
       g.route ??= [g.port];
       g.port = ports.findIndex((a) => "往" + a[0] === b);
       g.route.push(g.port);
       g.time--;
-      if (g.riverEdition === 2 && [11, 8, 5].includes(g.time)) {
+      if (
+        (g.riverEdition === 2 && [11, 8, 5].includes(g.time)) ||
+        (g.riverEdition === 3 && [22, 19, 16, 11, 8, 5].includes(g.time))
+      ) {
         const surprise = g.surprises[g.events.length];
         g.events.push(surprise);
         g.log += " · " + encounters[surprise].join("　");
@@ -567,7 +611,13 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
     else if (c.questions[r][1] === b) {
       g.round++;
       g.log = "推断成立 · " + b;
-      if (g.round === 2) g.over = c.end;
+      if (g.round === c.questions.length)
+        g.over =
+          g.story >= 8 && g.seen.length < 5
+            ? "悬卷 · 推断虽合，证物未齐。来年重审。"
+            : g.story >= 8 && g.score[0]
+              ? "迟解 · " + c.end
+              : c.end;
     } else {
       g.log = "证据不符 · " + b;
       if (++g.score[0] >= 3) g.over = "三次误判 · " + c.end;

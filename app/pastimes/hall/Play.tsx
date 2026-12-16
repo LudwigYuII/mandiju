@@ -44,6 +44,53 @@ function Board({
     </div>
   );
 }
+function Rules({
+  id,
+  value,
+  change,
+  ai = true,
+}: {
+  id: number;
+  value: number;
+  change: (n: number) => void;
+  ai?: boolean;
+}) {
+  const t = useT(),
+    n = value < 0 ? 91 : value;
+  return (
+    <div className="choices">
+      {id === 10 && (
+        <label>
+          {t("棋盘 ")}
+          <select
+            className="input"
+            value={n - (n % 10)}
+            onChange={(e) => change(+e.target.value + (n % 10))}
+          >
+            <option value={90}>{t("九路")}</option>
+            <option value={190}>{t("十九路")}</option>
+          </select>
+        </label>
+      )}
+      {ai && (
+        <label>
+          {t("棋力 ")}
+          <select
+            className="input"
+            value={n % 10}
+            onChange={(e) => change(n - (n % 10) + +e.target.value)}
+          >
+            {["入门", "切磋", "慎弈"].map((x, i) => (
+              <option value={i} key={x}>
+                {t(x)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </div>
+  );
+}
 function GoBoard({
   v,
   active,
@@ -53,31 +100,37 @@ function GoBoard({
   active: boolean;
   send: Send;
 }) {
-  const t = useT();
+  const t = useT(),
+    size = Math.sqrt(v.grid.length);
   return (
     <>
-      <div className="stones">
-        {v.grid.split("").map((stone, i) => {
-          const k = v.buttons.indexOf(String(i));
-          return (
-            <button
-              key={i}
-              disabled={!active || k < 0}
-              aria-label={
-                String.fromCharCode(65 + (i % 9)) +
-                (9 - Math.floor(i / 9)) +
-                t(["空", "黑", "白"][Number(stone)])
-              }
-              onClick={() => send(k)}
-            >
-              {stone !== "0" ? (
-                <i className={stone === "1" ? "blackStone" : "whiteStone"} />
-              ) : [20, 24, 40, 56, 60].includes(i) ? (
-                <small />
-              ) : null}
-            </button>
-          );
-        })}
+      <div style={{ overflowX: "auto" }}>
+        <div className={size === 19 ? "stones wideGo" : "stones"}>
+          {v.grid.split("").map((stone, i) => {
+            const k = v.buttons.indexOf(String(i));
+            return (
+              <button
+                key={i}
+                disabled={!active || k < 0}
+                aria-label={
+                  String.fromCharCode(65 + (i % size)) +
+                  (size - Math.floor(i / size)) +
+                  t(["空", "黑", "白"][Number(stone)])
+                }
+                onClick={() => send(k)}
+              >
+                {stone !== "0" ? (
+                  <i className={stone === "1" ? "blackStone" : "whiteStone"} />
+                ) : (size === 19
+                    ? [60, 66, 72, 174, 180, 186, 288, 294, 300]
+                    : [20, 24, 40, 56, 60]
+                  ).includes(i) ? (
+                  <small />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
       </div>
       {!v.over && (
         <button disabled={!active} onClick={() => send(v.buttons.length - 1)}>
@@ -288,8 +341,51 @@ function Panel({
 export function Solo({ id }: { id: number }) {
   const [g, set] = useState(() => fresh(id));
   const [selected, choose] = useState(-1);
+  const t = useT(),
+    [notice, note] = useState("");
+  const slot = "mdj-solo-65-" + id;
+  function save() {
+    try {
+      localStorage.setItem(slot, JSON.stringify(g));
+      note("已存入本机，此玩法保留一份。");
+    } catch {
+      note("本机无法写入存档。");
+    }
+  }
+  function resume() {
+    try {
+      const old = JSON.parse(localStorage.getItem(slot) || "null");
+      if (old?.id !== id) throw Error();
+      view(old);
+      set(old);
+      note("已续上本机存档。");
+    } catch {
+      note("没有可用存档。");
+    }
+  }
   return (
     <>
+      {[8, 9, 10].includes(id) && (
+        <>
+          <div className="choices">
+            <button onClick={save}>{t("存到本机")}</button>
+            <button onClick={resume}>{t("读取存档")}</button>
+          </div>
+          <small role="status">
+            {t(notice || "每款游戏一个本机存档，再存会覆盖。")}
+          </small>
+        </>
+      )}
+      {id === 10 && g.round === 0 && (
+        <Rules
+          id={id}
+          value={selected}
+          change={(n) => {
+            choose(n);
+            set(fresh(id, n));
+          }}
+        />
+      )}
       {id === 9 && !g.seen.length && (
         <Volumes
           selected={selected}
@@ -534,6 +630,9 @@ export function Online({ id }: { id: number }) {
                 <option value={1}>{t("经典模式")}</option>
               </select>
             </label>
+          )}
+          {(id === 10 || (id === 0 && together)) && (
+            <Rules id={id} ai={together} value={selected} change={choose} />
           )}
           {id === 9 && <Volumes selected={selected} choose={choose} />}
           <button disabled={busy} onClick={() => run("create", id)}>

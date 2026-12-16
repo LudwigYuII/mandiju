@@ -46,28 +46,35 @@ export function Journey({
   send: (k: number) => void;
 }) {
   const t = useT();
-  const locations = v.expanded
-    ? [
-        [13, 17],
-        [38, 12],
-        [62, 18],
-        [14, 48],
-        [39, 53],
-        [63, 48],
-        [87, 84],
-        [87, 15],
-        [87, 49],
-        [12, 83],
-        [38, 86],
-        [62, 80],
-      ]
-    : pos;
+  const locations = v.ocean
+    ? ports.map((_, i) => [
+        13 + (i % 4) * 24 + ((i % 3) - 1) * 2,
+        8 + Math.floor(i / 4) * 16,
+      ])
+    : v.expanded
+      ? [
+          [13, 17],
+          [38, 12],
+          [62, 18],
+          [14, 48],
+          [39, 53],
+          [63, 48],
+          [87, 84],
+          [87, 15],
+          [87, 49],
+          [12, 83],
+          [38, 86],
+          [62, 80],
+        ]
+      : pos;
   return (
     <>
       <div
         className="river"
-        style={{ height: v.expanded ? "15rem" : undefined }}
-        aria-label={t(v.expanded ? "十二渡航图" : "七渡航图")}
+        style={{ height: v.ocean ? "28rem" : v.expanded ? "15rem" : undefined }}
+        aria-label={t(
+          v.ocean ? "二十二渡航图" : v.expanded ? "十二渡航图" : "七渡航图",
+        )}
       >
         <svg
           viewBox="0 0 100 100"

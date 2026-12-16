@@ -18,6 +18,7 @@ import { useT } from "./words";
 
 export function Chess() {
   const t = useT(),
+    [skill, level] = useState(1),
     [history, set] = useState([initial]),
     [sel, select] = useState(-1),
     [last, mark] = useState(-1);
@@ -45,18 +46,33 @@ export function Chess() {
           Math.max(0, ...reply.map((x) => value(next[x.j]))) +
           (reply.length ? 0 : 10000) +
           (check(next, 1) ? 5 : 0) +
-          Math.random() * 4;
+          Math.random() * (skill === 2 ? 0.1 : 4);
         if (score > best) {
           best = score;
           chosen = m;
         }
       }
+      if (skill === 0) chosen = pick(moves);
       play(chosen.i, chosen.j);
     }, 320);
     return () => clearTimeout(timer);
-  }, [b, s, moves, draw]);
+  }, [b, s, moves, draw, skill]);
   return (
     <>
+      <label>
+        {t("棋力 ")}
+        <select
+          className="input"
+          value={skill}
+          onChange={(e) => level(+e.target.value)}
+        >
+          {["入门", "切磋", "慎弈"].map((x, i) => (
+            <option value={i} key={x}>
+              {t(x)}
+            </option>
+          ))}
+        </select>
+      </label>
       <p role="status">
         {t(
           !moves.length

@@ -776,3 +776,13 @@
 .playhall article[data-game="7"] > .choices:last-child,
 .playhall article[data-game="7"] .again58 .choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))}
 .playhall article[data-game="7"] .choices button {min-height:46px;padding-inline:.3rem}
+.playhall .stones.wideGo{min-width:494px;max-width:760px;grid-template-columns:repeat(19,minmax(0,1fr));grid-template-rows:repeat(19,1fr)}
+.playhall .stones.wideGo:before{inset:2.631579%;background-size:5.555556% 5.555556%}
+.playhall .stones.wideGo button{touch-action:manipulation}
+.playhall .stones button:focus-visible{outline:2px solid #ac442f}
+.playhall.carved .blackStone{background-image:var(--piece0);background-size:cover}
+.playhall.carved .whiteStone{background-image:var(--piece1);background-size:cover}
+.playhall.carved .xq b{background-image:var(--piece2);background-size:cover}
+.playhall article select{max-width:100%;min-height:44px;color:inherit;background-color:transparent}
+.playhall .river button{font-size:clamp(12px,3.6vw,16px);padding-inline:.32em;min-height:38px}
+@media(prefers-reduced-motion:no-preference){.playhall .stones i{animation:placeStone .18s ease-out}@keyframes placeStone{from{transform:translateY(-4px) scale(1.09)}to{transform:none}}}
