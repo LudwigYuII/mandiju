@@ -2,8 +2,43 @@
 import { useId, useState, useEffect } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
 
+import { items, type Item } from "../../life/room";
+import { saveRoom } from "../../life/save";
+import Furniture from "../../life/Furniture";
+import { useT } from "../../pastimes/hall/words";
 type Point = [number, number, number];
-export default function StudyScene() {
+export default function StudyScene({
+  editable = false,
+  initial = [],
+}: {
+  editable?: boolean;
+  initial?: Item[];
+}) {
+  const t = useT(),
+    [room, set] = useState(initial),
+    [at, choose] = useState(-1),
+    [edit, toggle] = useState(false),
+    [msg, say] = useState(""),
+    [busy, lock] = useState(false),
+    [saved, keep] = useState(initial);
+  function update(list: Item[]) {
+    set(list);
+    say("尚未保存");
+  }
+  function place(e: React.PointerEvent<SVGSVGElement>) {
+    if (!edit || at < 0 || busy) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = Math.min(
+        94,
+        Math.max(6, Math.round((100 * (e.clientX - r.left)) / r.width)),
+      ),
+      y = Math.min(
+        98,
+        Math.max(20, Math.round((100 * (e.clientY - r.top)) / r.height)),
+      );
+    update(room.map((v, i) => (i === at ? { ...v, x, y } : v)));
+  }
+
   const id = useId().replace(/:/g, ""),
     [night, light] = useState(false),
     [yaw, turn] = useState(22),
@@ -56,6 +91,16 @@ export default function StudyScene() {
   return (
     <div>
       <svg
+        style={{ touchAction: edit && at >= 0 ? "none" : "auto" }}
+        onPointerDown={(e) => {
+          if (edit && at >= 0) {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            place(e);
+          }
+        }}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) place(e);
+        }}
         width="100%"
         viewBox="0 0 680 340"
         role="img"
@@ -142,7 +187,102 @@ export default function StudyScene() {
             fill={"url(#" + id + "lamp)"}
           />
         )}
+        {room.map((v, i) => (
+          <Furniture key={i} item={v} active={edit && i === at} />
+        ))}
       </svg>
+      {editable && (
+        <fieldset disabled={busy} className="room60">
+          <button onClick={() => toggle(!edit)}>
+            {t(edit ? "预览" : "布置内室")}
+          </button>
+          {edit && (
+            <>
+              <p>{t("先添一件，再点图摆放或拖动。后放的物件在上层。")}</p>
+              <div className="bar60">
+                {items.map((s, i) => (
+                  <button
+                    key={s}
+                    disabled={room.length >= 18}
+                    onClick={() => {
+                      choose(room.length);
+                      update([...room, { kind: i, x: 50, y: 62, size: 90 }]);
+                    }}
+                  >
+                    ＋{t(s)}
+                  </button>
+                ))}
+              </div>
+              <div className="bar60">
+                {room.map((v, i) => (
+                  <button
+                    key={i}
+                    aria-pressed={at === i}
+                    onClick={() => choose(i)}
+                  >
+                    {i + 1} {t(items[v.kind])}
+                  </button>
+                ))}
+              </div>
+              {room[at] && (
+                <div className="bar60">
+                  <label>
+                    {t("大小")}
+                    <input
+                      type="range"
+                      min="60"
+                      max="140"
+                      value={room[at].size}
+                      onChange={(e) =>
+                        update(
+                          room.map((v, i) =>
+                            at === i ? { ...v, size: +e.target.value } : v,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                  <button
+                    onClick={() => {
+                      update(room.filter((_, i) => i !== at));
+                      choose(-1);
+                    }}
+                  >
+                    {t("撤下")}
+                  </button>
+                </div>
+              )}
+              <button
+                onClick={() => {
+                  set(saved);
+                  choose(-1);
+                  say("");
+                }}
+              >
+                {t("还原")}
+              </button>
+              <button
+                onClick={async () => {
+                  lock(true);
+                  try {
+                    if (!(await saveRoom(room))) throw Error();
+                    keep(room);
+                    say("已保存，获准入室的笔友可见");
+                    toggle(false);
+                  } catch {
+                    say("未保存，请重试");
+                  } finally {
+                    lock(false);
+                  }
+                }}
+              >
+                {t("保存陈设")}
+              </button>
+            </>
+          )}
+          <p role="status">{t(msg)}</p>
+        </fieldset>
+      )}
       <div className="flex items-center gap-3 py-2">
         <button
           type="button"

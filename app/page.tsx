@@ -1,3 +1,4 @@
+import Park from "./life/Park";
 import {readFileSync} from "node:fs"
 import {Day} from "./fengya/Day";
 import {classics} from "./fengya/atlas";
@@ -50,6 +51,7 @@ export default async function Home(){
  <Link className="underline underline-offset-8" href={me?"/desk":"/letters"}><UiText text={me?"拾句入囊":"先读一封信"}/></Link>
  </div>
  </section>
+ <Park study={me?"/study/"+encodeURIComponent(me.pen)+"#inner":"/login"} month={Number(day.slice(5,7))}/>
  {personal&&<div className="fy"><div className="ribbon">
  {!!personal.mail&&<Link href="/mail"><UiText text="展读来信"/></Link>}
  {!!personal.invitation&&<Link href="/literature"><UiText text="查看唱和邀约"/></Link>}
@@ -63,4 +65,3 @@ export default async function Home(){
  <div className="desk-paths">{[["共读一页","/reading"],["赴一场雅集","/gatherings"],["手谈一局","/go"],["循墨云游","/travel"]].map(([label,url])=><Link key={url} href={url}><UiText text={label}/></Link>)}</div>
  </div>
 }
-

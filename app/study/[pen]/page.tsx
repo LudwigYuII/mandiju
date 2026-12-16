@@ -1,3 +1,4 @@
+import {valid} from "../../life/room";
 import StudyScene from "./StudyScene";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -65,6 +66,8 @@ export default async function StudyPage({
     isBlocked,
   );
   // Never fetch or serialize private text before authorization. Dynamic route is not shared-cached.
+  const decor=enter?(await db.execute({sql:"SELECT body FROM pastime_posts WHERE id=? AND owner=? AND kind='room60' AND hidden=1",args:["room60:"+uid,uid]})).rows[0]:null;
+  const room=JSON.parse(String(decor?.body||"[]"));
   const inner = enter ? await readStudyInner(db, uid, sess!.uid) : null;
   const rel =
     sess && !isMe && !isBlocked
@@ -177,7 +180,7 @@ export default async function StudyPage({
         <h2 className="text-xl">
           <UiText text="内斋" />
         </h2>
-        {enter && <StudyScene/>}
+        {enter && <StudyScene editable={isMe} initial={valid(room)?room:[]}/>}
         {enter ? (
           <p className="whitespace-pre-wrap break-words leading-loose">
             {inner?.inner_note ? (
@@ -290,4 +293,3 @@ export default async function StudyPage({
     </div>
   );
 }
-

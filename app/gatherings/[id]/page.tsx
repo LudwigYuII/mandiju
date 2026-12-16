@@ -1,3 +1,4 @@
+import {matchTea} from "../../life/tea";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db, waitDb } from "@/lib/db";
@@ -64,6 +65,7 @@ export default async function Gathering({
         </h1>
         <p className="whitespace-pre-wrap break-words leading-loose">
           {String(v.intro)}
+          {matchTea(String(v.title))&&<Link className="btn" href={"/life?tab=tea&set="+matchTea(String(v.title))} target="_blank" rel="noreferrer"><UiText text="同饮此茶"/></Link>}
         </p>
         <p className="text-sm text-ink-soft">
           <UiText text="主人：" />
