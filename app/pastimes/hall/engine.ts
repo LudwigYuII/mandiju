@@ -1,3 +1,4 @@
+import { points } from "./liberties";
 import { stops } from "./su";
 import { areaScore, placeStone, emptyBoard } from "../../../lib/go-rules";
 import { makeFlowers, riddles, winds, flight } from "./challenge";
@@ -90,6 +91,7 @@ export function fresh(id: number, chosen = -1) {
       [0, 10].includes(id) && [90, 91, 92, 190, 191, 192].includes(chosen)
         ? chosen % 10
         : 1,
+    lastStone: -1,
     passes: 0,
     history: [opening],
     race: start(id === 2),
@@ -148,17 +150,8 @@ export function view(g: Game) {
     scene = -1;
   if (id === 10) {
     body = turn ? "白方落子" : "黑方落子";
-    const past = new Set(g.history);
     if (!over)
-      for (let i = 0; i < grid.length; i++) {
-        if (grid[i] !== "0") continue;
-        try {
-          placeStone(grid, i, turn ? 2 : 1, past);
-          buttons.push(String(i));
-        } catch {
-          continue;
-        }
-      }
+      buttons = points(grid, turn ? "2" : "1", new Set(g.history)).moves;
     buttons.push("停一手");
   }
   if (id === 0) {
@@ -341,6 +334,7 @@ export function view(g: Game) {
     route: id === 8 ? (g.route ?? [port]) : [],
     bag: id === 8 ? bag : [],
     buttons: over ? [] : buttons,
+    lastStone: id === 10 ? (g.lastStone ?? -1) : -1,
     grid: id === 0 || id === 10 ? grid : "",
     distance,
     scene,
@@ -367,6 +361,7 @@ export function advance(state: Game, k: number, power = 0, angle = 0) {
         : " · " +
           String.fromCharCode(65 + (i % size)) +
           (size - Math.floor(i / size)));
+    g.lastStone = pass ? -1 : i;
     if (pass) g.passes++;
     else {
       g.grid = placeStone(g.grid, i, t ? 2 : 1, new Set(g.history));

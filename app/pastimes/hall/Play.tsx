@@ -102,17 +102,51 @@ function GoBoard({
 }) {
   const t = useT(),
     size = Math.sqrt(v.grid.length);
+  const byPoint = new Map(v.buttons.map((x, k) => [x, k]));
+  const scroll = useRef<HTMLDivElement>(null);
+  const [zoom, magnify] = useState(false);
+  function locate() {
+    const el = scroll.current,
+      button = el?.querySelector<HTMLElement>("[data-last=true]");
+    if (el && button)
+      el.scrollLeft +=
+        button.getBoundingClientRect().left -
+        el.getBoundingClientRect().left +
+        (button.offsetWidth - el.clientWidth) / 2;
+  }
   return (
     <>
-      <div style={{ overflowX: "auto" }}>
-        <div className={size === 19 ? "stones wideGo" : "stones"}>
+      {size === 19 && (
+        <div className="choices">
+          <button
+            aria-pressed={zoom}
+            onClick={() => {
+              magnify(!zoom);
+              requestAnimationFrame(locate);
+            }}
+          >
+            {t(zoom ? "标准棋盘" : "放大棋盘")}
+          </button>
+          <button disabled={!(v.lastStone >= 0)} onClick={locate}>
+            {t("定位上一手")}
+          </button>
+        </div>
+      )}
+      <div ref={scroll} style={{ overflowX: "auto" }}>
+        <div
+          className={
+            size === 19 ? "stones wideGo" + (zoom ? " enlarged" : "") : "stones"
+          }
+        >
           {v.grid.split("").map((stone, i) => {
-            const k = v.buttons.indexOf(String(i));
+            const k = byPoint.get(String(i)) ?? -1;
             return (
               <button
                 key={i}
+                data-last={i === v.lastStone}
                 disabled={!active || k < 0}
                 aria-label={
+                  (i === v.lastStone ? t("上一手 ") : "") +
                   String.fromCharCode(65 + (i % size)) +
                   (size - Math.floor(i / size)) +
                   t(["空", "黑", "白"][Number(stone)])
@@ -432,6 +466,13 @@ export function Online({ id }: { id: number }) {
     reading = useRef<AbortController | null>(null),
     failures = useRef(0),
     quiet = useRef(0);
+  const [syncText, labelSync] = useState("同步局面");
+  const manual = useRef(false);
+  useEffect(() => {
+    if (syncText === "同步局面" || syncText === "同步中…") return;
+    const timer = setTimeout(() => labelSync("同步局面"), 2200);
+    return () => clearTimeout(timer);
+  }, [syncText]);
   const [selected, choose] = useState(-1),
     [recent, list] = useState<Awaited<ReturnType<typeof recentRooms>>>([]);
   useEffect(() => {
@@ -477,6 +518,7 @@ export function Online({ id }: { id: number }) {
           signal: controller.signal,
         });
         if (response.status === 204) {
+          if (manual.current) labelSync("已是最新");
           quiet.current++;
           failures.current = 0;
           say((old) => (old.startsWith("连接中断") ? "" : old));
@@ -485,6 +527,7 @@ export function Online({ id }: { id: number }) {
         if (!response.ok) throw Error();
         next = await response.json();
         if (controller.signal.aborted) return;
+        if (manual.current) labelSync(next ? "局面已更新" : "同步失败");
       } else
         next = await room(
           op,
@@ -540,20 +583,26 @@ export function Online({ id }: { id: number }) {
       } else if (!poll) say("连接中断，请稍后重试。");
     } finally {
       clearTimeout(timeout);
-      if (poll) reading.current = null;
-      else {
+      if (poll) {
+        reading.current = null;
+        if (manual.current)
+          labelSync((old) =>
+            old === "同步中…"
+              ? controller?.signal.aborted
+                ? "同步局面"
+                : "同步失败"
+              : old,
+          );
+        manual.current = false;
+      } else {
         pending.current = false;
         lock(false);
       }
     }
   }
   useEffect(() => {
-    if (
-      !s ||
-      s.game.over ||
-      (s.active && (s.mode === "turn" || s.mode === "pair"))
-    )
-      return;
+    if (!s || s.game.over) return;
+    const ownTurn = s.active && (s.mode === "turn" || s.mode === "pair");
     let disposed = false,
       timer: ReturnType<typeof setTimeout>,
       running = false;
@@ -569,31 +618,36 @@ export function Online({ id }: { id: number }) {
           tick,
           failures.current
             ? Math.min(12000, 900 * 2 ** Math.min(failures.current, 4))
-            : quiet.current > 40
-              ? 3500
-              : quiet.current > 12
-                ? 1600
-                : 850,
+            : ownTurn
+              ? 12000
+              : quiet.current > 40
+                ? 3500
+                : quiet.current > 12
+                  ? 1600
+                  : 850,
         );
     };
     const wake = () => {
       quiet.current = 0;
       void tick();
     };
-    timer = setTimeout(tick, 700);
+    timer = setTimeout(tick, ownTurn ? 12000 : 700);
     window.addEventListener("online", wake);
+    window.addEventListener("pageshow", wake);
     document.addEventListener("visibilitychange", wake);
     return () => {
       disposed = true;
       clearTimeout(timer);
       reading.current?.abort();
       window.removeEventListener("online", wake);
+      window.removeEventListener("pageshow", wake);
       document.removeEventListener("visibilitychange", wake);
     };
   }, [s]);
   return (
     <>
       <p role="status">{t(msg)}</p>
+
       {!s ? (
         <>
           <p>
@@ -688,6 +742,20 @@ export function Online({ id }: { id: number }) {
           >
             {t("复制")} · {s.code}
           </button>
+          {!s.game.over && (
+            <button
+              disabled={busy}
+              onClick={() => {
+                if (pending.current) return;
+                quiet.current = 0;
+                manual.current = true;
+                labelSync("同步中…");
+                void run("read");
+              }}
+            >
+              {t(syncText)}
+            </button>
+          )}
           <p className="seat-state" role="status">
             {t(
               (s.mode === "turn" ? "轮流玩" : "一起玩") +
@@ -733,7 +801,13 @@ export function Online({ id }: { id: number }) {
           )}
           {s.ready && (
             <Panel
-              key={id === 9 || id === 3 ? s.code + "-" + s.game.round : s.rev}
+              key={
+                id === 10
+                  ? s.code
+                  : id === 9 || id === 3
+                    ? s.code + "-" + s.game.round
+                    : s.rev
+              }
               paired={s.mode === "pair"}
               v={s.game}
               active={!busy && s.active}

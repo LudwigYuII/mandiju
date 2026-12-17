@@ -1,3 +1,4 @@
+import { points } from "./liberties";
 import { advance, fresh, view, type Game } from "./engine";
 import { pick, range, legal, check, value, move } from "./board";
 import { placeStone } from "../../../lib/go-rules";
@@ -21,16 +22,11 @@ export function kind(g: Table) {
 export function canPlay(g: Table, seat: number) {
   return !g.over && (g.together ? g.pending?.seat !== seat : g.turn === seat);
 }
-function threat(grid: string, i: number, past: Set<string>) {
-  try {
-    return (
-      grid.split("2").length - placeStone(grid, i, 1, past).split("2").length
-    );
-  } catch {
-    return 0;
-  }
-}
 function computer(g: Game) {
+  if (g.id === 10 && g.skill === 2) {
+    const analysis = points(g.grid, "2", new Set(g.history), true);
+    return g.passes ? analysis.moves.length : analysis.choice;
+  }
   const choices = view(g).buttons;
   if (
     g.skill === 0 &&
@@ -76,20 +72,7 @@ function computer(g: Game) {
         ...(i % size < size - 1 ? [i + 1] : []),
       ].filter((x) => x >= 0 && x < g.grid.length);
       const free = near.filter((x) => b[x] === "0").length;
-      const edge = Math.min(
-        i % size,
-        size - 1 - (i % size),
-        Math.floor(i / size),
-        size - 1 - Math.floor(i / size),
-      );
-      const defense =
-        g.skill === 2 && near.some((x) => g.grid[x] === "2")
-          ? threat(g.grid, i, past)
-          : 0;
       const score =
-        (g.skill === 2
-          ? defense * 18 + Math.min(3, edge) * 1.5 - (free === 0 ? 8 : 0)
-          : 0) +
         captured * 30 +
         free +
         (near.some((x) => b[x] === "1") ? 2 : 0) -

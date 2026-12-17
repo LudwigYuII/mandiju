@@ -372,3 +372,36 @@ test("Two routes converge at the sea gate, twelve-port rooms stay intact",()=>{
  g=advance(g,view(g).buttons.indexOf("往"+name));g=advance(g,0);
  }assert.match(g.over,/出海卷/);
 });
+test("Batch liberties agree with stone-by-stone validation including superko",()=>{
+ const {points}=require("../app/pastimes/hall/liberties.ts");
+ const {placeStone}=require("../lib/go-rules.ts");
+ for(const size of [9,19]){
+  let board="0".repeat(size*size),seed=167;
+  const past=new Set([board]);
+  for(let r=0;r<60;r++){
+   const color=1+r%2,legal=[];
+   for(let p=0;p<board.length;p++){
+    try{placeStone(board,p,color,past);legal.push(String(p))}catch{}
+   }
+   const result=points(board,String(color),past,true);
+   assert.deepEqual(result.moves,legal);
+   seed=seed*16807%2147483647;
+   const i=legal[seed%legal.length];
+   const next=placeStone(board,Number(i),color,past);
+   past.add(next);
+   assert(!points(board,String(color),past).moves.includes(i));
+   board=next;
+  }
+ }
+});
+test("Careful white rescues an isolated chain in atari; last move clears on pass",()=>{
+ const {points}=require("../app/pastimes/hall/liberties.ts");
+ let stones=Array(81).fill("0");stones[40]="2";
+ for(const q of [31,39,41])stones[q]="1";
+ const board=stones.join("");
+ const x=points(board,"2",new Set([board]),true);
+ assert.equal(x.moves[x.choice],"49");
+ const g=advance(fresh(10,192),358);
+ assert.equal(view(g).lastStone,358);
+ assert.equal(view(advance(g,view(g).buttons.length-1)).lastStone,-1);
+});
